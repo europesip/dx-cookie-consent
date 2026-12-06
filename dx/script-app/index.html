@@ -1,0 +1,22 @@
+<!--
+  DX Cookie Consent, by EUROPESIP - Script Application variant: "Cookie preferences centre" for the Cookie Policy page.
+  A Script Application only renders on the pages where it is placed, so it is NOT the right way to show the banner on
+  every page (that is the WCM head component or the theme module). It is useful for:
+    - the cookie table of the Cookie Policy page and a "change my choice" button, rendered from the same config;
+    - portals where business wants to place the preferences centre on any page with the page editor.
+  It expects the core to be already loaded in the <head> (WCM or theme); if not, it loads it itself.
+  Deployed with the DX Delivery Operator (dxcc-preferences.yaml) or with dxclient deploy-scriptapplication.
+-->
+<div class="dxcc-prefs-app">
+  <p><button type="button" class="dxcc-btn dxcc-btn--primary" data-dxcc-open>${OPEN_LABEL}</button></p>
+  <div data-dxcc-cookie-table></div>
+</div>
+<script>
+  (function () {
+    if (window.DXCookieConsent) return; // already in the head: the module picks up data-dxcc-* by itself
+    var css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '${DXCC_CSS_URL}';
+    document.head.appendChild(css);
+    var js = document.createElement('script'); js.src = '${DXCC_JS_URL}';
+    document.head.appendChild(js);
+  })();
+</script>

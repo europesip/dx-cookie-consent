@@ -1,0 +1,38 @@
+<!--
+  DX Cookie Consent, by EUROPESIP - WCM HTML component "dxcc-config".
+  The configuration that business users edit: texts per language, categories, cookie list, CMP and analytics IDs.
+  Phase 1: this JSON in an HTML component (with WCM workflow and versions). Phase 2: an authoring template
+  "DXCC Configuration" whose presentation template writes the same JSON (see docs/ESPECIFICACION.md, section 2).
+  [Plugin:Locale] gives the language of the request, so one component serves ES, EN and AR.
+  Plain text only in the texts: the module never inserts HTML from the configuration.
+-->
+<script type="application/json" id="dxcc-config">
+{
+  "language": "[Plugin:Locale]",
+  "defaultLanguage": "es",
+  "revision": 1,
+  "maxAgeDays": 730,
+  "policyUrl": { "es": "/es/europesip/politica-de-cookies", "en": "/en/europesip/politica-de-cookies", "ar": "/ar/europesip/politica-de-cookies" },
+  "cookie": { "name": "dxcc_consent", "sameSite": "Lax" },
+  "categories": {
+    "necessary": { "readOnly": true, "cookies": [
+      { "name": "JSESSIONID", "provider": "HCL DX", "purpose": { "es": "Sesión del portal", "en": "Portal session", "ar": "جلسة البوابة" }, "duration": { "es": "Sesión", "en": "Session", "ar": "الجلسة" } },
+      { "name": "DxSessionAffinity", "provider": "HCL DX", "purpose": { "es": "Mantiene la sesión en el mismo servidor", "en": "Keeps the session on the same server", "ar": "يُبقي الجلسة على الخادم نفسه" }, "duration": { "es": "Sesión", "en": "Session", "ar": "الجلسة" } },
+      { "name": "dxcc_consent", "provider": "EuropeSIP", "purpose": { "es": "Guarda tu elección de cookies", "en": "Stores your cookie choice", "ar": "يحفظ اختيارك" }, "duration": { "es": "Hasta 24 meses", "en": "Up to 24 months", "ar": "حتى 24 شهرًا" } }
+    ] },
+    "analytics": { "cookies": [
+      { "name": "_ga", "provider": "Google", "purpose": { "es": "Google Analytics 4: distingue usuarios", "en": "Google Analytics 4: distinguishes users", "ar": "Google Analytics 4" }, "duration": { "es": "2 años", "en": "2 years", "ar": "سنتان" } },
+      { "name": "_ga_*", "provider": "Google", "purpose": { "es": "Google Analytics 4: estado de la sesión", "en": "Google Analytics 4: session state", "ar": "Google Analytics 4" }, "duration": { "es": "2 años", "en": "2 years", "ar": "سنتان" } }
+    ] },
+    "marketing": { "cookies": [
+      { "name": "VISITOR_INFO1_LIVE", "provider": "YouTube (Google)", "purpose": { "es": "Vídeos incrustados, solo al reproducir", "en": "Embedded videos, only when played", "ar": "مقاطع الفيديو المضمنة" }, "duration": { "es": "6 meses", "en": "6 months", "ar": "6 أشهر" } }
+    ] }
+  },
+  "integrations": {
+    "gtm": { "id": "GTM-XXXXXXX" }
+  },
+  "adapter": { "name": "builtin" },
+  "ui": { "floatingButton": true, "floatingPosition": "left" },
+  "logEndpoint": null
+}
+</script>

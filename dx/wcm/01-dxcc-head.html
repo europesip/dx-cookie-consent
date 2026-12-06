@@ -1,0 +1,15 @@
+<!--
+  DX Cookie Consent, by EUROPESIP - WCM HTML component "dxcc-head" (library "DX Cookie Consent").
+  It goes in the <head> of every page: Consent Mode defaults and the stored decision are applied before any
+  Google tag. Choose one way to put it there (see dx/README.md):
+    a) BluePrint / Woodburn Studio themes: page parameter wcmHeadInjectorID = ID of this component.
+    b) Any Portal 8.5 based theme: the theme module of dx/theme/ (one contribution file + profile).
+  The JS and CSS are WCM File components of the same library ("dxcc-js", "dxcc-css"), served by DX itself
+  (/wps/wcm/connect/...), so there is nothing to host outside DX. To verify on CF239: format="url" of File components.
+-->
+[Component name="dx cookie consent/dxcc-config"]
+<link rel="stylesheet" href="[Component name="dx cookie consent/dxcc-css" format="url"]">
+<script src="[Component name="dx cookie consent/dxcc-js" format="url"]"></script>
+<!-- Optional third-party CMP adapter (only when adapter.name in dxcc-config is not "builtin"):
+<script src="[Component name="dx cookie consent/dxcc-adapter-orestbida" format="url"]"></script>
+-->

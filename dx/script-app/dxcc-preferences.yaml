@@ -1,0 +1,23 @@
+# DX Cookie Consent, by EUROPESIP - Script Application "Cookie preferences centre". SKETCH, not applied.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dxcc-preferences-files
+data:
+  index.html: |
+    # (contents of dx/script-app/index.html)
+---
+apiVersion: dx.europesip.com/v1alpha1
+kind: DXScriptApplication
+metadata:
+  name: dxcc-preferences
+spec:
+  connectionRef: { name: dx }
+  source:
+    configMap: { name: dxcc-preferences-files }
+  wcm:
+    title: "DX Cookie Consent - Preferencias"
+  substitutions:
+    - { name: OPEN_LABEL, value: "Cambiar mi elección de cookies" }
+    - { name: DXCC_JS_URL, value: "/wps/wcm/connect/dx+cookie+consent/dxcc-js" }   # to verify: URL of the File component
+    - { name: DXCC_CSS_URL, value: "/wps/wcm/connect/dx+cookie+consent/dxcc-css" }

@@ -1,0 +1,17 @@
+{
+  "modules": [
+    {
+      "id": "dxcc_cookie_consent",
+      "contributions": [
+        {
+          "type": "head",
+          "sub-contributions": [
+            { "type": "css", "uris": [{ "value": "{themeRootURI}/dxcc/dx-cookie-consent.css" }] },
+            { "type": "markup", "uris": [{ "value": "{themeRootURI}/dxcc/dxcc-config.html" }] },
+            { "type": "js", "uris": [{ "value": "{themeRootURI}/dxcc/dx-cookie-consent.js" }] }
+          ]
+        }
+      ]
+    }
+  ]
+}

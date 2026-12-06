@@ -1,0 +1,41 @@
+# DX Cookie Consent, by EUROPESIP - install the WCM library "DX Cookie Consent" with the DX Delivery Operator.
+# SKETCH: not applied to any cluster. The library export (WCM data, .tar.bz2) would be published by the CI of this
+# repository as an ORAS artifact, e.g.:  oras push <registry>/dx-cookie-consent/wcm:0.1.0 dx-cookie-consent-wcm.tar.bz2
+# Works the same on DX Compose and DX Core (the operator talks to DX through a DXConnection).
+apiVersion: dx.europesip.com/v1alpha1
+kind: DXWCMLibraryImport
+metadata:
+  name: dx-cookie-consent
+spec:
+  connectionRef: { name: dx }
+  source:
+    image:
+      ref: registry.example.com/dx-cookie-consent/wcm:0.1.0
+    # url: { url: https://gitlab.example.com/.../dx-cookie-consent-wcm-0.1.0.tar.bz2, sha256: "<sha256>" }
+  virtualPortal:
+    context: ""                 # empty = base portal; one import per virtual portal
+  libraries:
+    include: ["DX Cookie Consent"]
+  overwrite: false              # an upgrade of the code must NOT overwrite dxcc-config (business texts): see docs/ANALISIS.md, risks
+  dryRun: true
+---
+# Put the head component in every page of a BluePrint/Woodburn site: page parameter wcmHeadInjectorID on the root
+# page of the site (to verify on CF239 whether children inherit it or each page needs it, as in www.europesip.com).
+apiVersion: dx.europesip.com/v1alpha1
+kind: DXXMLAccess
+metadata:
+  name: dx-cookie-consent-head-injector
+spec:
+  connectionRef: { name: dx }
+  variables:
+    DXCC_HEAD_ID: "00000000-0000-0000-0000-000000000000"   # ID of the WCM component dxcc-head after the import
+  xml: |
+    <?xml version="1.0" encoding="UTF-8"?>
+    <request xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="PortalConfig_8.5.0.xsd" type="update">
+      <portal action="locate">
+        <content-node action="update" uniquename="my.site.root">
+          <parameter name="wcmHeadInjectorID" type="string" update="set"><![CDATA[${DXCC_HEAD_ID}]]></parameter>
+        </content-node>
+      </portal>
+    </request>
+  dryRun: true

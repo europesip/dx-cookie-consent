@@ -1,0 +1,17 @@
+# DX Cookie Consent, by EUROPESIP - variant B: theme module, for themes without WCM injectors. SKETCH, not applied.
+# The operator uploads the files of the archive to the WebDAV folder of an existing theme (base.copyFiles keeps the
+# theme as it is) and the profile gets the module ID dxcc_cookie_consent. Check the DXTheme reference for the exact
+# fields to add files to an existing theme instead of registering a new one.
+apiVersion: dx.europesip.com/v1alpha1
+kind: DXTheme
+metadata:
+  name: my-theme-with-dxcc
+spec:
+  connectionRef: { name: dx }
+  uniqueName: my.theme
+  titles: { en: "My theme", es: "Mi tema" }
+  source:
+    url:
+      url: https://gitlab.example.com/.../dx-cookie-consent-theme-module-0.1.0.tar.gz
+      sha256: "<sha256>"
+  profile: profiles/profile_my_theme.json
