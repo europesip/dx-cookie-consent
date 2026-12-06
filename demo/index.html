@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DX Cookie Consent - demo</title>
+
+  <!-- Demo only: ?lang=es|en|ar and ?cmp=builtin|orestbida|klaro choose the language and the banner -->
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var lang = q.get('lang') || 'es';
+      document.documentElement.lang = lang;
+      if (lang === 'ar') document.documentElement.dir = 'rtl';
+      var c = window.DXCookieConsentConfig = window.DXCookieConsentConfig || {};
+      c.adapter = Object.assign({}, c.adapter, { name: q.get('cmp') || 'builtin' });
+    })();
+  </script>
+
+  <!-- 1. Configuration: in DX this JSON comes from a WCM component (texts, categories, cookies, CMP, IDs) -->
+  <script type="application/json" id="dxcc-config">
+  {
+    "revision": 3,
+    "maxAgeDays": 730,
+    "policyUrl": { "es": "#politica", "en": "#policy", "ar": "#policy" },
+    "logEndpoint": null,
+    "categories": {
+      "necessary": {
+        "readOnly": true,
+        "cookies": [
+          { "name": "JSESSIONID", "provider": "Este sitio (HCL DX)", "purpose": { "es": "Sesión del portal", "en": "Portal session", "ar": "جلسة البوابة" }, "duration": { "es": "Sesión", "en": "Session", "ar": "الجلسة" } },
+          { "name": "DxSessionAffinity", "provider": "Este sitio (HCL DX)", "purpose": { "es": "Mantiene la sesión en el mismo servidor", "en": "Keeps the session on the same server", "ar": "يُبقي الجلسة على الخادم نفسه" }, "duration": { "es": "Sesión", "en": "Session", "ar": "الجلسة" } },
+          { "name": "dxcc_consent", "provider": "Este sitio", "purpose": { "es": "Guarda tu elección de cookies", "en": "Stores your cookie choice", "ar": "يحفظ اختيارك" }, "duration": { "es": "24 meses", "en": "24 months", "ar": "24 شهرًا" } }
+        ]
+      },
+      "preferences": {
+        "cookies": [
+          { "name": "lang_pref", "provider": "Este sitio", "purpose": { "es": "Recuerda el idioma elegido", "en": "Remembers the chosen language", "ar": "يتذكر اللغة المختارة" }, "duration": { "es": "1 año", "en": "1 year", "ar": "سنة واحدة" } }
+        ]
+      },
+      "analytics": {
+        "cookies": [
+          { "name": "_ga", "provider": "Google", "purpose": { "es": "Distingue usuarios (Google Analytics 4)", "en": "Distinguishes users (Google Analytics 4)", "ar": "يميّز المستخدمين" }, "duration": { "es": "2 años", "en": "2 years", "ar": "سنتان" } },
+          { "name": "_ga_*", "provider": "Google", "purpose": { "es": "Mantiene el estado de la sesión de GA4", "en": "Keeps the GA4 session state", "ar": "يحفظ حالة جلسة GA4" }, "duration": { "es": "2 años", "en": "2 years", "ar": "سنتان" } }
+        ]
+      },
+      "marketing": {
+        "cookies": [
+          { "name": "VISITOR_INFO1_LIVE", "provider": "YouTube (Google)", "purpose": { "es": "Vídeos incrustados (solo al reproducir)", "en": "Embedded videos (only when played)", "ar": "مقاطع الفيديو المضمنة" }, "duration": { "es": "6 meses", "en": "6 months", "ar": "6 أشهر" } }
+        ]
+      }
+    },
+    "integrations": {
+      "ga4": { "id": "G-DEMO000000", "src": "fake/gtag.js" }
+    },
+    "ui": { "floatingButton": true, "floatingPosition": "left" }
+  }
+  </script>
+
+  <!-- 2. The module: CSS + core in the <head> (Consent Mode defaults run before any Google tag) -->
+  <link rel="stylesheet" href="../src/dx-cookie-consent.css">
+  <script src="../src/dx-cookie-consent.js"></script>
+  <!-- Optional adapters (they only register themselves; the CMP is downloaded only when it is the chosen one) -->
+  <script src="../src/adapters/orestbida.js"></script>
+  <script src="../src/adapters/klaro.js"></script>
+
+  <style>
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1f2937; background: #f8fafc; line-height: 1.55; }
+    header { background: linear-gradient(88deg, #ff0a6c, #0040ff); color: #fff; padding: 32px 16px; }
+    header h1 { margin: 0 0 6px; font-size: 1.6rem; }
+    header p { margin: 0; }
+    header a { color: #fff; }
+    main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 160px; display: grid; gap: 24px; }
+    section.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; }
+    h2 { margin-top: 0; font-size: 1.2rem; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12.5px; max-height: 300px; margin: 0; }
+    .grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .chips span { display: inline-block; padding: 2px 10px; margin: 2px; border-radius: 999px; font-size: 13px; background: #fee2e2; color: #7f1d1d; }
+    .chips span.on { background: #dcfce7; color: #14532d; }
+    nav.switch a { margin-inline-end: 12px; }
+    button.demo { min-height: 40px; padding: 6px 14px; border-radius: 8px; border: 1px solid #9ca3af; background: #fff; cursor: pointer; font: inherit; }
+    footer { background: #111827; color: #e5e7eb; padding: 20px 16px; text-align: center; }
+    footer a { color: #bfdbfe; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DX Cookie Consent, by EUROPESIP</h1>
+    <p>Demo del módulo de consentimiento de cookies para portales HCL DX. Sin seguimiento real: el ID de GA4 es ficticio y los scripts de terceros son locales.</p>
+    <nav class="switch" aria-label="Idioma y banner">
+      <a href="?lang=es">ES</a><a href="?lang=en">EN</a><a href="?lang=ar">AR (RTL)</a> |
+      <a href="?cmp=builtin">Banner propio</a><a href="?cmp=orestbida">CookieConsent v3</a><a href="?cmp=klaro">Klaro!</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="h-state">
+      <h2 id="h-state">Estado del consentimiento</h2>
+      <p class="chips" id="chips" aria-live="polite"></p>
+      <p>
+        <button type="button" class="demo" data-dxcc-open>Configurar cookies (data-dxcc-open)</button>
+        <button type="button" class="demo" id="reset">Borrar mi elección (reset)</button>
+      </p>
+      <div class="grid2">
+        <div><h3>DXCookieConsent.getConsent()</h3><pre id="consent">null</pre></div>
+        <div><h3>Google Consent Mode (dataLayer)</h3><pre id="gcm"></pre></div>
+      </div>
+      <h3>Eventos</h3>
+      <pre id="events"></pre>
+    </section>
+
+    <section class="card" aria-labelledby="h-scripts">
+      <h2 id="h-scripts">Scripts bloqueados hasta el consentimiento</h2>
+      <p>Script analítico declarativo (<code>type="text/plain" data-category="analytics"</code>), integración GA4 por configuración y un script de marketing en línea.</p>
+      <p class="chips" id="loaded"></p>
+      <script type="text/plain" data-category="analytics" data-src="fake/analytics.js"></script>
+      <script type="text/plain" data-category="marketing">
+        (window.__dxccDemo = window.__dxccDemo || {}).marketingInline = true;
+        console.log('[demo] inline marketing script executed');
+      </script>
+    </section>
+
+    <section class="card" aria-labelledby="h-video">
+      <h2 id="h-video">Vídeo de YouTube con carga al hacer clic</h2>
+      <p>Hasta que se acepta «Marketing» solo se muestra un aviso local (ni siquiera la miniatura, que ya sería una petición a Google). Al cargarlo se usa <code>youtube-nocookie.com</code>.</p>
+      <div class="dxcc-embed" id="video" data-category="marketing" data-service="youtube" data-video-id="llELFYA2Mkw" data-title="DX Installer Wizard, by EuropeSIP"></div>
+    </section>
+
+    <section class="card" aria-labelledby="h-iframe">
+      <h2 id="h-iframe">Iframe de terceros genérico</h2>
+      <iframe id="map" data-category="marketing" data-service="Mapas" data-src="fake/map.html" title="Mapa" width="100%" height="200" style="border:0"></iframe>
+    </section>
+
+    <section class="card" id="politica" aria-labelledby="h-policy">
+      <h2 id="h-policy">Política de cookies (ejemplo)</h2>
+      <p>La tabla de cookies de esta página se genera con <code>&lt;div data-dxcc-cookie-table&gt;</code> desde la misma configuración que usa el banner: la política y el banner nunca se contradicen.</p>
+      <div id="policy-table" data-dxcc-cookie-table></div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="#politica">Política de cookies</a> · <a href="#dxcc-preferences">Configurar cookies</a>
+  </footer>
+
+  <script>
+    (function () {
+      var log = [];
+      function render() {
+        var c = DXCookieConsent.getConsent();
+        document.getElementById('consent').textContent = JSON.stringify(c, null, 2);
+        var cats = c ? c.categories : {};
+        document.getElementById('chips').innerHTML = ['necessary', 'preferences', 'analytics', 'marketing'].map(function (k) {
+          return '<span class="' + (cats[k] || k === 'necessary' ? 'on' : '') + '">' + k + ': ' + (cats[k] || k === 'necessary' ? 'sí' : 'no') + '</span>';
+        }).join('');
+        var gcm = (window.dataLayer || []).filter(function (e) { return e && e[0] === 'consent'; })
+          .map(function (e) { return e[1] + ' ' + JSON.stringify(e[2]); });
+        document.getElementById('gcm').textContent = gcm.join('\n');
+        var f = window.__dxccDemo || {};
+        document.getElementById('loaded').innerHTML = [['ga4', 'GA4 (integración)'], ['analyticsScript', 'Script analítico'], ['marketingInline', 'Script marketing']].map(function (p) {
+          return '<span class="' + (f[p[0]] ? 'on' : '') + '">' + p[1] + ': ' + (f[p[0]] ? 'cargado' : 'bloqueado') + '</span>';
+        }).join('');
+        document.getElementById('events').textContent = log.join('\n') || '(ninguno)';
+      }
+      ['dxcc:ready', 'dxcc:changed', 'consent:changed', 'dxcc:banner', 'dxcc:preferences'].forEach(function (n) {
+        document.addEventListener(n, function (e) { log.push(new Date().toLocaleTimeString() + ' ' + n + ' ' + JSON.stringify(e.detail && e.detail.changed ? { changed: e.detail.changed } : '')); setTimeout(render, 0); });
+      });
+      document.getElementById('reset').addEventListener('click', function () { DXCookieConsent.reset(); setTimeout(render, 0); });
+      setInterval(render, 1000);
+      render();
+    })();
+  </script>
+</body>
+</html>
