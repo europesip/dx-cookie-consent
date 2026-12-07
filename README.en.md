@@ -123,6 +123,19 @@ the same cookie list, and how JS and CSS were published as WCM file components.
   Operator manifests).
 - [docs/MARKETPLACE.md](docs/MARKETPLACE.md): draft HCL Marketplace listing. [CHANGELOG.md](CHANGELOG.md).
 
+## Roadmap
+
+- **External CMP (OneTrust, Cookiebot, Didomi, Usercentrics, CookieYes or similar)** integrated in the front end and
+  configured to **block third-party scripts until consent is obtained**, keeping the same API for the portal and for
+  DX Analytics: the adapter passes the CMP decision to the core, which keeps blocking and releasing the tagged scripts.
+  Today the CookieConsent v3 and Klaro! adapters work; Cookiebot and CookieYes are in preview; OneTrust, Didomi and
+  Usercentrics are planned.
+- **Google-certified CMP with IAB TCF 2.2** for portals that monetise with advertising in the EEA (through the adapters
+  above).
+- **Cookie scanner**: compare the configured cookies with the ones the site really sets, before and after consent
+  (Playwright in CI).
+- **Cookieless Matomo**: tested in the demo (0.5.0); to be validated on a live portal.
+
 ## Licence
 
 MIT, © 2026 EuropeSIP Communications, S.L. See [LICENSE](LICENSE) and [AGENTS.md](AGENTS.md) (attribution). Optional

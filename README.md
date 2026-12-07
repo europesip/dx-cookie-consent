@@ -160,6 +160,19 @@ dx/                          empaquetado para HCL DX (WCM, tema, Script Applicat
 docs/                        análisis y especificación
 ```
 
+## Hoja de ruta
+
+- **CMP externa (OneTrust, Cookiebot, Didomi, Usercentrics, CookieYes o similar)** integrada en el front-end y configurada
+  para **bloquear los scripts de terceros hasta obtener el consentimiento**, con la misma API para el portal y para
+  DX Analytics: el adaptador traslada la decisión de la CMP al núcleo, que sigue bloqueando y desbloqueando los scripts
+  marcados. Hoy funcionan los adaptadores de CookieConsent v3 y Klaro!; Cookiebot y CookieYes están en vista previa;
+  OneTrust, Didomi y Usercentrics, previstos.
+- **CMP certificada por Google con IAB TCF 2.2** para portales que monetizan con publicidad en el Espacio Económico
+  Europeo (vía los adaptadores anteriores).
+- **Escáner de cookies**: comparar las cookies configuradas con las que el sitio crea de verdad, antes y después del
+  consentimiento (Playwright en CI).
+- **Matomo sin cookies**: probado en la demo (0.5.0); pendiente de validar en un portal real.
+
 ## Licencia
 
 MIT, © 2026 EuropeSIP Communications, S.L. Ver [LICENSE](LICENSE) y [AGENTS.md](AGENTS.md) (atribución). Los CMP de terceros que se cargan de forma opcional
