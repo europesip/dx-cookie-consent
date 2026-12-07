@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 EuropeSIP Communications, S.L.
 // Fake analytics script activated by <script type="text/plain" data-category="analytics" data-src="...">
 (window.__dxccDemo = window.__dxccDemo || {}).analyticsScript = true;
 document.cookie = '_ga=GA1.1.demo; Path=/; Max-Age=3600';

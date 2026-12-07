@@ -1,4 +1,8 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 EuropeSIP Communications, S.L.
 node_modules/
 *.log
 .DS_Store
 test-results/
+__pycache__/
+*.pyc

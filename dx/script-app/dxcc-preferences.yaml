@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 EuropeSIP Communications, S.L.
 # DX Cookie Consent, by EUROPESIP - Script Application "Cookie preferences centre". SKETCH, not applied.
 apiVersion: v1
 kind: ConfigMap

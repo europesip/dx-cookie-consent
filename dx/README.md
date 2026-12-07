@@ -1,8 +1,17 @@
-# Empaquetado para HCL DX (boceto)
+# Empaquetado para HCL DX
 
-Nada de esta carpeta se ha aplicado a ningún portal ni clúster. Son plantillas para la fase 1, que se probará primero en
-un portal de ensayo con su propio PostgreSQL (nunca en producción). Los puntos marcados «a verificar» dependen del
-comportamiento de DX CF239 y hay que comprobarlos en ese ensayo.
+Las plantillas de esta carpeta son la forma genérica de llevar el módulo a un portal. El primer despliegue real
+(www.europesip.com, DX Compose CF239, 7-dic-2026) está en [../examples/www.europesip.com/](../examples/www.europesip.com/README.md)
+y comprobó en CF239:
+
+- Los componentes de fichero de WCM sirven el JS y el CSS a usuarios anónimos en
+  `/wps/wcm/connect/<id del recurso>/<nombre>?MOD=AJPERES`. Al subirlos por la API REST, el tipo MIME sale del
+  `Content-Type` de la petición (`text/js` y `text/css`; ver el ejemplo).
+- El JSON de configuración dentro de un componente HTML de WCM se pinta intacto (sin etiquetas `[Component]` dentro).
+- Cargarlo al final del `<body>` (inyector de pie) es válido si ningún otro sitio carga etiquetas de Google: el módulo
+  pone el Consent Mode `default` antes de cargar GTM. Con otras etiquetas en la cabecera, debe ir en el `<head>`.
+
+El resto de puntos «a verificar» (formato `url` de `[Component]`, herencia de `wcmHeadInjectorID`) siguen pendientes.
 
 ## Recomendación
 

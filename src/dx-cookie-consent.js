@@ -1,5 +1,5 @@
 /*!
- * DX Cookie Consent, by EUROPESIP - v0.1.0
+ * DX Cookie Consent, by EUROPESIP - v0.2.0
  * Cookie consent module for HCL DX (DX Compose / DX Core) portals.
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 EuropeSIP Communications, S.L.
@@ -9,7 +9,7 @@
 
   if (w.DXCookieConsent && w.DXCookieConsent.__loaded) return; // rendered twice by WCM (head + foot): keep the first
 
-  var VERSION = '0.1.0';
+  var VERSION = '0.2.0';
   var SCHEMA = 1;
   var DAY = 864e5;
   var BROWSER_COOKIE_CAP_DAYS = 400; // Chrome caps cookie lifetime at 400 days
@@ -140,6 +140,9 @@
     integrations: {},
     reloadOnWithdraw: true,
     logEndpoint: null,
+    consentEndpoint: null,        // e.g. '/consent': same-site consent service that re-issues the cookie from the server
+                                  // (Safari ITP caps cookies written by JavaScript to 7 days) and keeps the proof of consent
+    consentRefreshDays: 30,       // with consentEndpoint: ask the service to re-issue the cookie after this many days
     adapter: { name: 'builtin' },
     texts: {}
   };
@@ -272,7 +275,9 @@
   function encode(s) {
     var c = {};
     categoryNames().forEach(function (k) { c[k] = s.categories[k] ? 1 : 0; });
-    return JSON.stringify({ s: SCHEMA, r: s.revision, id: s.id, t0: s.created, t: s.updated, c: c, src: s.source });
+    var o = { s: SCHEMA, r: s.revision, id: s.id, t0: s.created, t: s.updated, c: c, src: s.source };
+    if (s.issued) o.k = s.issued;   // last time the consent service issued the cookie (server side)
+    return JSON.stringify(o);
   }
   function decode(raw) {
     try {
@@ -280,7 +285,7 @@
       if (!o || o.s !== SCHEMA || !isObj(o.c)) return null;
       var cats = {};
       Object.keys(o.c).forEach(function (k) { cats[k] = !!o.c[k]; });
-      return { id: o.id, revision: o.r, created: o.t0, updated: o.t, categories: cats, source: o.src || 'builtin' };
+      return { id: o.id, revision: o.r, created: o.t0, updated: o.t, categories: cats, source: o.src || 'builtin', issued: o.k || 0 };
     } catch (e) { return null; }
   }
   function isValid(s) {
@@ -299,7 +304,11 @@
   function loadStored() {
     var s = decode(readCookie(cfg.cookie.name));
     if (!isValid(s)) return null;
-    persist(s);   // refresh the expiry so the 24 months are reachable despite the 400-day cap
+    if (cfg.consentEndpoint) {
+      // The service owns the expiry: rewriting the cookie from JavaScript would downgrade it to 7 days in Safari.
+      // Ask the service to re-issue it from time to time so the 24 months stay reachable despite the 400-day cap.
+      if (!s.issued || Date.now() - s.issued > cfg.consentRefreshDays * DAY) sendConsent(s, 'refresh');
+    } else persist(s);   // refresh the expiry so the 24 months are reachable despite the 400-day cap
     return s;
   }
 
@@ -558,12 +567,15 @@
       created: (state && state.created) || meta.created || now,
       updated: meta.updated || now,
       categories: next,
-      source: meta.source || (adapter && adapter.name) || 'builtin'
+      source: meta.source || (adapter && adapter.name) || 'builtin',
+      issued: meta.issued || 0
     };
     if (meta.persist !== false) persist(state);
     gcmUpdate(next);
     var lost = withdrawn(prev, next);
     if (lost.length) cleanCookies(lost);
+    // A new decision also removes cookies of every refused category that a previous banner or tag left behind
+    if (!meta.initial) cleanCookies(categoryNames().filter(function (c) { return !next[c] && lost.indexOf(c) === -1; }));
     w.dataLayer = w.dataLayer || [];
     w.dataLayer.push({ event: 'dxcc_consent_update', dxcc_categories: next });
     runIntegrations(next);
@@ -571,11 +583,15 @@
     var detail = { consent: api.getConsent(), changed: lost, first: first, initial: !!meta.initial };
     if (!meta.initial) {
       log(state, meta.action);
+      var sent = meta.persist !== false ? sendConsent(state, meta.action) : null;
       emit('dxcc:changed', detail);
       emit('consent:changed', detail);
       if (lost.length && cfg.reloadOnWithdraw) {
-        // Scripts already running cannot be unloaded: reload so the page restarts without them
-        setTimeout(function () { w.location.reload(); }, 50);
+        // Scripts already running cannot be unloaded: reload so the page restarts without them (after the consent
+        // service has answered, so its Set-Cookie is not lost; at most 1.5 s)
+        var reload = function () { w.location.reload(); };
+        if (sent) Promise.race([sent, new Promise(function (r) { setTimeout(r, 1500); })]).then(reload, reload);
+        else setTimeout(reload, 50);
       }
     }
     return detail;
@@ -592,6 +608,33 @@
       if (navigator.sendBeacon && navigator.sendBeacon(cfg.logEndpoint, new Blob([body], { type: 'application/json' }))) return;
       w.fetch && w.fetch(cfg.logEndpoint, { method: 'POST', body: body, headers: { 'Content-Type': 'application/json' }, keepalive: true, credentials: 'same-origin' });
     } catch (e) { /* the decision is stored in the cookie anyway */ }
+  }
+
+  // Consent service (consentEndpoint): same-site POST; the answer carries Set-Cookie with the same record, issued by
+  // the server (not capped by Safari ITP), and the service keeps the proof of consent. Without it everything works.
+  function sendConsent(s, action) {
+    if (!cfg.consentEndpoint || !w.fetch) return null;
+    var body = JSON.stringify({
+      consentId: s.id, revision: s.revision, created: s.created, updated: s.updated, categories: s.categories,
+      action: action || 'custom', source: s.source, language: lang, module: 'dx-cookie-consent/' + VERSION,
+      maxAgeDays: cfg.maxAgeDays
+    });
+    try {
+      return w.fetch(cfg.consentEndpoint, {
+        method: 'POST', body: body, credentials: 'same-origin', keepalive: true, cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' }
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var fresh = decode(readCookie(cfg.cookie.name));
+        if (state && fresh && fresh.id === state.id) state.issued = fresh.issued;
+        emit('dxcc:stored', { ok: true, action: action });
+        return true;
+      }).catch(function (e) {
+        if (w.console) console.warn('dxcc: consent service not available (' + (e && e.message) + '); the decision stays in the browser');
+        emit('dxcc:stored', { ok: false, action: action });
+        return false;
+      });
+    } catch (e) { return null; }
   }
 
   function grantCategory(cat) {
@@ -925,7 +968,7 @@
     gcmDefault();
     if (cfg.adapter && cfg.adapter.name && cfg.adapter.name !== 'builtin') return; // the CMP owns the stored record
     var s = loadStored();
-    if (s) { state = null; apply(s.categories, { initial: true, persist: false, id: s.id, created: s.created, updated: s.updated, source: s.source }); }
+    if (s) { state = null; apply(s.categories, { initial: true, persist: false, id: s.id, created: s.created, updated: s.updated, source: s.source, issued: s.issued }); }
   }
 
   w.DXCookieConsent = api;

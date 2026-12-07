@@ -1,13 +1,21 @@
 {
   "name": "dx-cookie-consent",
-  "version": "0.1.0",
-  "description": "DX Cookie Consent, by EUROPESIP: cookie consent module for HCL DX portals (DX Compose and DX Core)",
+  "version": "0.2.0",
+  "description": "DX Cookie Consent, by EUROPESIP: cookie consent module for HCL DX portals (DX Compose and DX Core), with an optional consent service",
   "license": "MIT",
   "author": "EuropeSIP Communications, S.L.",
+  "homepage": "https://gitlab.k3s.europesip.com/opensource/dx-cookie-consent",
+  "repository": { "type": "git", "url": "https://gitlab.k3s.europesip.com/opensource/dx-cookie-consent.git" },
   "private": true,
-  "files": ["src/"],
+  "files": ["src/", "service/consent_service.py"],
   "scripts": {
-    "test": "node --test test/",
+    "test": "npm run test:service && npm run test:browser",
+    "test:service": "python3 -m unittest discover -s service",
+    "test:browser": "node --test test/",
+    "build:k8s": "python3 deploy/k8s/build-configmap.py",
     "demo": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "playwright": "1.56.1"
   }
 }

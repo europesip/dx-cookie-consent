@@ -1,6 +1,6 @@
 # DX Cookie Consent, by EUROPESIP: especificación
 
-Versión de la especificación: 0.1 (módulo 0.1.0). Prefijo de código, cookies, clases y eventos: `dxcc`.
+Versión de la especificación: 0.2 (módulo y servicio de consentimiento 0.2.0). Prefijo de código, cookies, clases y eventos: `dxcc`.
 
 ## 1. Carga
 
@@ -54,6 +54,8 @@ Arranque:
 | `integrations` | objeto | `{}` | Ver 2.3 |
 | `reloadOnWithdraw` | boolean | `true` | Recargar al retirar una categoría (los scripts ya ejecutados no se pueden descargar) |
 | `logEndpoint` | string | `null` | URL a la que se envía cada decisión (ver 6) |
+| `consentEndpoint` | string | `null` | URL del servicio de consentimiento en el mismo sitio (p. ej. `"/consent"`): recibe cada decisión, devuelve la cookie emitida por el servidor y guarda la prueba (ver 6.1). Sin él, todo funciona igual con la cookie escrita por el script |
+| `consentRefreshDays` | number | `30` | Con `consentEndpoint`: días tras los que se pide al servicio que vuelva a emitir la cookie |
 | `adapter.name` | string | `"builtin"` | `builtin`, `orestbida`, `klaro`, `cookiebot`, `cookieyes` o uno registrado |
 | `adapter.*` | | | Opciones del adaptador (ver 7) |
 | `texts.{idioma}.{clave}` | string | textos incluidos | Sustituye cualquier texto; ver 2.4 |
@@ -162,7 +164,8 @@ type Consent = {
 ```
 
 Valor de la cookie `dxcc_consent` (JSON codificado como URI):
-`{"s":1,"r":<revision>,"id":"<uuid>","t0":<ms primera>,"t":<ms última>,"c":{"necessary":1,"analytics":0,...},"src":"builtin"}`.
+`{"s":1,"r":<revision>,"id":"<uuid>","t0":<ms primera>,"t":<ms última>,"c":{"necessary":1,"analytics":0,...},"src":"builtin","k":<ms>}`
+(`k`, opcional: cuándo emitió la cookie el servicio de consentimiento).
 La caducidad de la cookie se renueva en cada visita sin superar los 400 días (límite de Chrome); la fecha para volver a
 preguntar está en `t`.
 
@@ -176,6 +179,7 @@ Se emiten en `document` como `CustomEvent`:
 | `dxcc:changed` y `consent:changed` | `{ consent, changed: [categorías retiradas], first: boolean, initial: false }` | En cada decisión del usuario |
 | `dxcc:banner` | `{ visible: true }` | Al mostrar el banner propio |
 | `dxcc:preferences` | `{ visible: true }` | Al abrir la segunda capa propia |
+| `dxcc:stored` | `{ ok, action }` | Con `consentEndpoint`, cuando responde el servicio (`ok: false` si no está disponible) |
 
 `consent:changed` es un alias genérico para código que no quiera depender del prefijo.
 
@@ -189,9 +193,50 @@ Cada decisión se envía con `navigator.sendBeacon` (o `fetch` con `keepalive`) 
   "url": "https://…", "userAgent": "…", "module": "dx-cookie-consent/0.1.0" }
 ```
 
-El servicio que lo reciba (fase 2) debe guardar además la fecha del servidor y, si se quiere, la IP truncada; no se
-envía ningún dato personal adicional. Retención propuesta: la vigencia del consentimiento más el plazo de prescripción
-de las infracciones aplicables, a decidir con el responsable de protección de datos.
+`logEndpoint` es un envío simple para un registro propio; el servicio de consentimiento del apartado 6.1 lo sustituye y
+además emite la cookie desde el servidor.
+
+### 6.1 Servicio de consentimiento (`consentEndpoint`)
+
+Servicio HTTP pequeño ([`service/consent_service.py`](../service/consent_service.py), Python 3.12 con la librería
+estándar y `pg8000`), publicado en el **mismo sitio** que el portal (p. ej. `POST https://www.ejemplo.com/consent`).
+Resuelve dos cosas:
+
+1. **Safari (ITP)** limita a 7 días las cookies escritas desde JavaScript. El servicio devuelve la misma cookie
+   `dxcc_consent` con `Set-Cookie` (primera parte, `Secure`, `SameSite=Lax`, **sin** `HttpOnly` para que el script la
+   lea, `Max-Age` = lo que quede hasta los 24 meses, como mucho 400 días). Con `consentEndpoint` el script ya no reescribe
+   la cookie en cada visita (lo que la rebajaría a 7 días en Safari): pide al servicio que la vuelva a emitir cada
+   `consentRefreshDays` (acción `refresh`, que no se registra).
+2. **Prueba del consentimiento** (RGPD art. 7.1): guarda cada decisión en PostgreSQL.
+
+Petición (la envía el módulo con `fetch`, `credentials: 'same-origin'`):
+
+```json
+{ "consentId": "uuid", "revision": 2, "created": 1796625881138, "updated": 1796625881138,
+  "categories": { "necessary": true, "analytics": false }, "action": "accept_all | reject_all | custom | embed | refresh",
+  "source": "builtin", "language": "es", "module": "dx-cookie-consent/0.2.0" }
+```
+
+Respuesta `200` con `Set-Cookie` y `{"ok": true, "consentId": "…", "stored": true, "cookieMaxAge": 34560000,
+"reaskAfter": "…"}`. Errores: `400` (datos no válidos), `403` (`Origin` no permitido o `Sec-Fetch-Site: cross-site`),
+`411`/`413` (cuerpo vacío o de más de 4 KB), `415` (no es `application/json`), `429` (límite por cliente).
+
+Lo que se guarda (tabla `consent_record`): identificador anónimo, revisión, categorías, acción, fecha del servidor y del
+navegador, **IP truncada** (/24 en IPv4, /48 en IPv6), **familia del navegador** (Chrome, Safari, Firefox, Edge, Opera,
+Samsung Internet, Bot, Other), idioma, origen (`builtin` o adaptador) y versión del módulo. Nada más: ni URL, ni
+agente de usuario completo, ni IP completa (la IP completa solo se usa en memoria para el límite de peticiones). Se
+borra lo que supere `RETENTION_DAYS` (1096 días, 3 años) una vez al día.
+
+Variables de entorno: `LISTEN_PORT` (8080), `CONSENT_PATH` (`/consent`), `ALLOWED_ORIGINS` (lista separada por comas),
+`COOKIE_NAME`, `COOKIE_PATH`, `COOKIE_DOMAIN`, `COOKIE_SECURE`, `MAX_AGE_DAYS` (730, igual que `maxAgeDays`),
+`COOKIE_CAP_DAYS` (400), `MIN_REVISION`, `RETENTION_DAYS`, `PURGE_INTERVAL_SECONDS`, `RATE_LIMIT_PER_MINUTE` (20),
+`RATE_LIMIT_BURST` (10), `CLIENT_IP_HEADER` (`X-Forwarded-For`, se toma la última dirección), `MAX_BODY_BYTES` (4096),
+`STORE` (`postgres` o `memory`), `DATABASE_URL` o `PGHOST`/`PGPORT`/`PGUSER`/`PGPASSWORD`/`PGDATABASE`/`PGSSLMODE`.
+`GET /healthz` y `GET /readyz` (comprueba la base de datos) para las sondas. Manifiestos en
+[`deploy/k8s/`](../deploy/k8s/README.md).
+
+Si el servicio no responde, el módulo sigue funcionando con la cookie escrita por el script (evento `dxcc:stored` con
+`ok: false`).
 
 ## 7. Adaptadores
 

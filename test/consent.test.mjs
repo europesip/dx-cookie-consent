@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 EuropeSIP Communications, S.L.
 // End-to-end tests in headless Chromium (Playwright). Run: node --test test/
 // PLAYWRIGHT can point to any Playwright install: PLAYWRIGHT=/path/to/node_modules/playwright/index.mjs
 import { test, before, after } from 'node:test';
@@ -6,18 +8,40 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawn } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PW = process.env.PLAYWRIGHT || '/home/andres/dx-video/node_modules/playwright/index.mjs';
-const { chromium } = await import(pathToFileURL(PW).href);
+const { chromium } = await import(process.env.PLAYWRIGHT ? pathToFileURL(process.env.PLAYWRIGHT).href : 'playwright');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 
-let server, base, browser;
+let server, base, browser, service, servicePort;
+let serviceDown = false;
 const consentLog = [];
 
+// The real consent service (service/consent_service.py, STORE=memory), reached through the test server as /consent:
+// same origin, like the Traefik route in front of a portal.
+async function startService() {
+  service = spawn(process.env.PYTHON || 'python3', [path.join(ROOT, 'service/consent_service.py')], {
+    env: { ...process.env, STORE: 'memory', LISTEN_PORT: '0', COOKIE_SECURE: 'false', PURGE_INTERVAL_SECONDS: '3600' },
+    stdio: ['ignore', 'pipe', 'inherit']
+  });
+  servicePort = await new Promise((resolve, reject) => {
+    let out = '';
+    service.stdout.on('data', (c) => { out += c; const m = /listening on :(\d+)/.exec(out); if (m) resolve(Number(m[1])); });
+    service.on('exit', (code) => reject(new Error('consent service exited ' + code)));
+  });
+}
+
 before(async () => {
+  await startService();
   server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/consent') {
+      if (serviceDown) { res.statusCode = 503; return res.end(); }
+      const p = http.request({ host: '127.0.0.1', port: servicePort, path: url.pathname, method: req.method,
+        headers: { ...req.headers, 'x-forwarded-for': '203.0.113.50' } }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
+      return req.pipe(p);
+    }
     if (url.pathname === '/consent-log' && req.method === 'POST') {
       let body = ''; req.on('data', (c) => (body += c)); req.on('end', () => { consentLog.push(JSON.parse(body)); res.end('ok'); });
       return;
@@ -31,7 +55,7 @@ before(async () => {
   base = `http://127.0.0.1:${server.address().port}`;
   browser = await chromium.launch();
 });
-after(async () => { await browser?.close(); server?.close(); });
+after(async () => { await browser?.close(); server?.close(); service?.kill(); });
 
 // A fresh context per test; every request outside the local server is blocked and recorded,
 // except the pinned CDN when a test needs a third-party CMP.
@@ -305,5 +329,74 @@ test('adapter: Klaro! drives the same core', { skip: !online && 'no Internet' },
   await page.waitForFunction(() => window.__dxccDemo && window.__dxccDemo.analyticsScript && window.__dxccDemo.marketingInline);
   assert.equal((await page.evaluate(() => DXCookieConsent.getConsent())).source, 'klaro');
   assert.ok((await context.cookies()).some((c) => c.name === 'klaro'));
+  await context.close();
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Consent service (consentEndpoint): server-issued cookie (Safari ITP) and proof of consent
+// ---------------------------------------------------------------------------------------------------------------------
+const withEndpoint = (extra = {}) => ({ init: new Function(`window.DXCookieConsentConfig = ${JSON.stringify({ consentEndpoint: '/consent', ...extra })};`) });
+
+test('consent service: the decision is posted to consentEndpoint and the cookie is re-issued by the server', async () => {
+  const { context, page } = await open('', withEndpoint());
+  const posted = page.waitForRequest((r) => r.url().endsWith('/consent') && r.method() === 'POST');
+  const answered = page.waitForResponse((r) => r.url().endsWith('/consent'));
+  await page.click('.dxcc-banner [data-dxcc-action=accept]');
+  const body = JSON.parse((await posted).postData());
+  assert.equal(body.action, 'accept_all');
+  assert.equal(body.categories.analytics, true);
+  assert.equal(body.url, undefined, 'no URL or full user agent sent to the service');
+  const res = await answered;
+  assert.equal(res.status(), 200);
+  const setCookie = (await res.allHeaders())['set-cookie'];
+  assert.match(setCookie, /^dxcc_consent=/);
+  assert.match(setCookie, /SameSite=Lax/);
+  assert.doesNotMatch(setCookie, /HttpOnly/i);
+  await page.waitForFunction(() => /%22k%22|"k"/.test(document.cookie));
+  const c = await consentCookie(context);
+  assert.ok(c.expires * 1000 - Date.now() > 399 * 864e5, 'server cookie lasts 400 days');
+  const v = JSON.parse(decodeURIComponent(c.value));
+  assert.equal(v.id, body.consentId);
+  assert.equal(v.c.analytics, 1);
+  assert.ok(v.k > 0, 'issue time from the server');
+  // the script reads the server cookie on the next page: no banner, decision applied, no new write from JavaScript
+  await page.reload();
+  await page.waitForFunction(() => window.__dxccReady === true || document.querySelector('.dxcc-root'));
+  assert.equal(await page.locator('.dxcc-banner').isHidden(), true);
+  assert.equal(await page.evaluate(() => DXCookieConsent.hasConsent('analytics')), true);
+  await context.close();
+});
+
+test('consent service: a stale server cookie is refreshed through the service, not rewritten by JavaScript', async () => {
+  const { context, page } = await open('', withEndpoint({ consentRefreshDays: 0 }));
+  await page.click('.dxcc-banner [data-dxcc-action=reject]');
+  await page.waitForFunction(() => /%22k%22|"k"/.test(document.cookie));
+  const refresh = page.waitForRequest((r) => r.url().endsWith('/consent') && JSON.parse(r.postData()).action === 'refresh');
+  await page.reload();
+  await refresh;
+  await context.close();
+});
+
+test('consent service down: the module keeps working with the cookie written by the script', async () => {
+  serviceDown = true;
+  try {
+    const { context, page } = await open('', withEndpoint());
+    await page.click('.dxcc-banner [data-dxcc-action=reject]');
+    const c = await consentCookie(context);
+    assert.ok(c, 'decision stored in the browser');
+    assert.equal(JSON.parse(decodeURIComponent(c.value)).c.analytics, 0);
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('.dxcc-root'));
+    assert.equal(await page.locator('.dxcc-banner').isHidden(), true);
+    await context.close();
+  } finally { serviceDown = false; }
+});
+
+test('a new decision removes cookies of refused categories left by an earlier banner', async () => {
+  const { context, page } = await open();
+  await context.addCookies([{ name: '_ga', value: 'GA1.1.1.1', url: base }, { name: '_ga_TEST123', value: 'x', url: base }]);
+  await page.click('.dxcc-banner [data-dxcc-action=reject]');
+  const names = (await context.cookies()).map((c) => c.name);
+  assert.ok(!names.includes('_ga') && !names.includes('_ga_TEST123'), names.join(','));
   await context.close();
 });

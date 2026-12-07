@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 EuropeSIP Communications, S.L.
+# python:3.12.8-slim + the code from the ConfigMap (20-configmap.yaml, generated from service/consent_service.py)
+# + pg8000 and its dependencies installed with pinned versions in an initContainer. Nothing is built.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: consent-service
+  namespace: consent
+  labels: {europesip.com/app: consent-service, europesip.com/producto: dx-cookie-consent}
+spec:
+  replicas: 1            # rate limiting is in memory: one replica (Traefik limits per client in front of it as well)
+  selector: {matchLabels: {app: consent-service}}
+  template:
+    metadata:
+      labels: {app: consent-service, europesip.com/app: consent-service, europesip.com/producto: dx-cookie-consent}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      initContainers:
+        - name: deps
+          image: python:3.12.8-slim
+          command: ["pip", "install", "--no-cache-dir", "--disable-pip-version-check", "--no-deps", "--target", "/deps",
+                    "pg8000==1.31.2", "scramp==1.4.5", "asn1crypto==1.5.1", "python-dateutil==2.9.0.post0", "six==1.16.0"]
+          env: [{name: HOME, value: /tmp}]
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          volumeMounts: [{name: deps, mountPath: /deps}, {name: tmp, mountPath: /tmp}]
+          resources: {requests: {cpu: 50m, memory: 64Mi}, limits: {memory: 256Mi}}
+      containers:
+        - name: consent
+          image: python:3.12.8-slim
+          command: ["python", "/app/consent_service.py"]
+          env:
+            - {name: PYTHONPATH, value: /deps}
+            - {name: PYTHONUNBUFFERED, value: "1"}
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            - {name: LISTEN_PORT, value: "8080"}
+            - {name: ALLOWED_ORIGINS, value: "https://www.europesip.com"}
+            - {name: COOKIE_NAME, value: dxcc_consent}
+            - {name: MAX_AGE_DAYS, value: "730"}         # re-ask after 24 months (same as maxAgeDays in the module)
+            - {name: RETENTION_DAYS, value: "1096"}      # proof of consent kept 3 years, purged daily
+            - {name: RATE_LIMIT_PER_MINUTE, value: "20"}
+            - {name: RATE_LIMIT_BURST, value: "10"}
+            - {name: PGHOST, value: consent-db-rw}
+            - {name: PGDATABASE, value: consent}
+            - {name: PGSSLMODE, value: require}
+            - {name: PGUSER, valueFrom: {secretKeyRef: {name: consent-db-app, key: username}}}
+            - {name: PGPASSWORD, valueFrom: {secretKeyRef: {name: consent-db-app, key: password}}}
+          ports: [{containerPort: 8080, name: http}]
+          readinessProbe: {httpGet: {path: /readyz, port: http}, periodSeconds: 15, timeoutSeconds: 5}
+          livenessProbe: {httpGet: {path: /healthz, port: http}, periodSeconds: 30, initialDelaySeconds: 10}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources: {requests: {cpu: 10m, memory: 48Mi}, limits: {memory: 192Mi}}
+          volumeMounts: [{name: app, mountPath: /app}, {name: deps, mountPath: /deps}, {name: tmp, mountPath: /tmp}]
+      volumes:
+        - {name: app, configMap: {name: consent-service}}
+        - {name: deps, emptyDir: {}}
+        - {name: tmp, emptyDir: {}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: consent-service
+  namespace: consent
+  labels: {europesip.com/app: consent-service, europesip.com/producto: dx-cookie-consent}
+spec:
+  selector: {app: consent-service}
+  ports: [{name: http, port: 8080, targetPort: http}]
+---
+# Only the ingress controller reaches the service
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: consent-service-only-traefik
+  namespace: consent
+spec:
+  podSelector: {matchLabels: {app: consent-service}}
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: traefik}}}]
+      ports: [{port: 8080, protocol: TCP}]

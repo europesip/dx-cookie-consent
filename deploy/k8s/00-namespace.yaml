@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 EuropeSIP Communications, S.L.
+# DX Cookie Consent, by EUROPESIP - consent service (server-issued consent cookie + proof of consent).
+# Example for www.europesip.com; change the host, the labels and the storage class for your cluster.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: consent
+  labels:
+    europesip.com/app: consent-service
+    europesip.com/producto: dx-cookie-consent
+    europesip.com/area: interno
+    europesip.com/capa: apps
+    europesip.com/cliente: EUROPESIP
+    europesip.com/entorno: pro
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted

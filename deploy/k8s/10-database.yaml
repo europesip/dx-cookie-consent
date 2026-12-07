@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 EuropeSIP Communications, S.L.
+# Own PostgreSQL (CloudNativePG), one small instance. The operator creates the Secret consent-db-app
+# (username, password, host, dbname, uri). The service creates its table on start.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: consent-db
+  namespace: consent
+  labels: {europesip.com/app: consent-service, europesip.com/producto: dx-cookie-consent}
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.12-standard-trixie
+  enableSuperuserAccess: false
+  bootstrap:
+    initdb:
+      database: consent
+      owner: consent
+      encoding: UTF8
+  storage:
+    storageClass: platform-db-rwo   # change to a storage class of your cluster
+    size: 1Gi
+  resources:
+    requests: {cpu: 20m, memory: 128Mi}
+    limits: {memory: 512Mi}
+  inheritedMetadata:
+    labels: {europesip.com/app: consent-service, europesip.com/producto: dx-cookie-consent}

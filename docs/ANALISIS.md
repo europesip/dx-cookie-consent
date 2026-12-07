@@ -1,6 +1,6 @@
 # DX Cookie Consent, by EUROPESIP: análisis
 
-Versión 0.1 (7 de diciembre de 2026). Autor: equipo de producto EUROPESIP. Estado: propuesta con prueba de concepto.
+Versión 0.2 (7 de diciembre de 2026). Autor: equipo de producto EUROPESIP. Estado: 0.2.0 en producción en www.europesip.com.
 
 > Este análisis resume la normativa para diseñar el producto; no es asesoramiento jurídico. Cada portal debe revisar
 > con su responsable de protección de datos la política de cookies, la lista real de cookies y los textos.
@@ -88,7 +88,8 @@ Decisiones con matiz que se dejan configurables:
 - **Duración de 24 meses frente a los navegadores.** Chrome limita las cookies a 400 días y Safari (ITP) a 7 días las
   escritas desde JavaScript. El módulo guarda la fecha de la decisión en el valor y renueva la caducidad en cada visita,
   así que en Chrome se alcanzan los 24 meses; en Safari el usuario que vuelva tras más de 7 días verá el banner otra vez.
-  La solución es emitir la cookie desde el servidor (fase 2).
+  **Resuelto en 0.2.0** con el servicio de consentimiento (`consentEndpoint`): la cookie la emite el servidor del mismo
+  sitio con `Set-Cookie`, que Safari no recorta, y el script deja de reescribirla.
 
 ## 4. CMP de terceros: comparativa
 
@@ -184,7 +185,7 @@ Relación con los productos abiertos de EUROPESIP:
 |---|---|---|
 | 0. Prueba de concepto (hecha) | Núcleo, banner, Consent Mode, bloqueo, vídeo, ES/EN/AR, 2 adaptadores probados, 2 en boceto, demo, 15 pruebas | Este repositorio |
 | 1. Producto mínimo | Minificado y SRI; exportación de la librería WCM; prueba en un portal de ensayo (BASIC_PG, nunca en producción); muestra del operador; guía de administración; sustituir el banner de www.europesip.com con la misma lista de cookies y revisión de la política | Versión 1.0.0 en GitLab `opensource/` |
-| 2. Negocio y registro | Plantilla de autoría; cookie emitida por el servidor (Traefik o un servicio pequeño) para Safari; servicio de registro de consentimientos con retención y exportación; Matomo sin cookies como opción | 1.x |
+| 2. Negocio y registro | **Hecho en 0.2.0:** servicio de consentimiento (cookie emitida por el servidor para Safari, prueba del consentimiento en PostgreSQL con IP truncada y retención de 3 años) y sustitución del aviso de www.europesip.com. Pendiente: plantilla de autoría, exportación del registro, Matomo sin cookies | 0.2 / 1.x |
 | 3. Ecosistema | Adaptadores Cookiebot y CookieYes probados con cuentas de prueba; Usercentrics, Didomi y OneTrust; escáner de cookies que compare la lista configurada con las cookies reales (Playwright en CI) | 2.0 |
 | 4. Distribución | Casilla en DX Installer Wizard, integración en ÓRBITA, ficha en HCL Marketplace | Publicación |
 
@@ -194,7 +195,7 @@ Relación con los productos abiertos de EUROPESIP:
 |---|---|---|
 | La lista de cookies del portal no coincide con las reales | Incumplimiento aunque el banner sea correcto | Escáner en CI (fase 3); tabla de la política generada desde la misma lista |
 | Interpretación legal (analítica sin cookies, Consent Mode avanzado, preferencias) | Sanción o queja | Valores por defecto prudentes; revisión jurídica por portal; documentarlo en la guía |
-| Safari limita a 7 días las cookies escritas desde JavaScript | Se pregunta más a menudo en Safari | Cookie emitida por el servidor (fase 2) |
+| Safari limita a 7 días las cookies escritas desde JavaScript | Se pregunta más a menudo en Safari | Cookie emitida por el servicio de consentimiento (0.2.0) |
 | Actualizar la librería WCM sobrescribe los textos de negocio | Pérdida de configuración | Separar `dxcc-config` del código (librería de código y librería de configuración, o `overwrite: false` y componentes de código distintos) |
 | El tema del portal no tiene inyectores | Más trabajo de integración | Módulo de tema (opción B) |
 | Dependencia de CDN en adaptadores de terceros | Disponibilidad, privacidad (IP al CDN) | Versión fija con SRI; alojar la CMP en WCM; si falla, banner propio |

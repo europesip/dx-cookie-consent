@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 EuropeSIP Communications, S.L.
+# Same-origin route on the portal host: POST https://www.europesip.com/consent -> consent-service.
+# TLS: no secretName; Traefik picks the certificate of the host from its store by SNI.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata: {name: consent-ratelimit, namespace: consent, labels: {europesip.com/producto: dx-cookie-consent}}
+spec:
+  rateLimit: {average: 10, period: 1m, burst: 10}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata: {name: consent-body, namespace: consent, labels: {europesip.com/producto: dx-cookie-consent}}
+spec:
+  buffering: {maxRequestBodyBytes: 4096}
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata: {name: www-consent, namespace: consent, labels: {europesip.com/producto: dx-cookie-consent}}
+spec:
+  entryPoints: [websecure]
+  routes:
+  - kind: Rule
+    match: Host(`www.europesip.com`) && Path(`/consent`) && Method(`POST`)
+    priority: 950
+    middlewares: [{name: consent-ratelimit}, {name: consent-body}]
+    services: [{name: consent-service, port: 8080}]
+  tls: {}

@@ -1,0 +1,26 @@
+# Changelog
+
+## 0.2.0 — 2026-12-07
+
+- **Consent service** (`service/consent_service.py`): `POST /consent` receives each decision, answers with
+  `Set-Cookie` for the consent cookie (server-issued, so Safari ITP does not cap it to 7 days; `Secure`,
+  `SameSite=Lax`, readable by the script, `Max-Age` up to the 24-month re-ask date and at most 400 days) and stores
+  the proof of consent in PostgreSQL (anonymous id, revision, categories, timestamps, IP truncated to /24 or /48,
+  browser family, language). Daily purge after 3 years, rate limiting per client, strict validation, `Origin` and
+  `Sec-Fetch-Site` checks, 4 KB body limit, health and readiness probes. Standard library + `pg8000` (pinned).
+- Module: new options `consentEndpoint` and `consentRefreshDays`, event `dxcc:stored`, field `k` in the cookie. With
+  the endpoint the script no longer rewrites the cookie on every visit; it asks the service to re-issue it.
+- Module: a new decision also deletes cookies of refused categories left behind by a previous banner or tag.
+- Kubernetes manifests (`deploy/k8s/`): namespace with cost labels, CloudNativePG database, Deployment without a custom
+  image, NetworkPolicy, Traefik IngressRoute with rate limit and body limit.
+- Real deployment on www.europesip.com (`examples/www.europesip.com/`): replaces the former banner, GTM with Consent
+  Mode v2 default denied, ES/EN/AR, new cookie policy generated from the same cookie list (policy revision 2).
+- Tests: 14 service tests (Python) and 19 browser tests (4 new: server-issued cookie, refresh through the service,
+  service down, cleanup of refused categories). Playwright is now a dev dependency (or `PLAYWRIGHT=`).
+- Repository: AGENTS.md, SPDX headers, English README, draft HCL Marketplace listing.
+
+## 0.1.0 — 2026-12-07
+
+- Proof of concept: core module, built-in two-layer banner, consent record, Consent Mode v2, declarative blocking,
+  video placeholders, ES/EN/AR, CMP adapters (CookieConsent v3, Klaro!; Cookiebot and CookieYes sketched), demo and 15
+  end-to-end tests, analysis, specification and HCL DX packaging sketches.

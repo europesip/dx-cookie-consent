@@ -1,23 +1,17 @@
 # DX Cookie Consent, by EUROPESIP
 
+*[English](README.en.md)*
+
 Módulo de consentimiento de cookies, de código abierto (licencia MIT), que se añade a cualquier portal **HCL DX**
-(DX Compose o DX Core) sin WAR ni cambios en el servidor: una librería WCM con dos componentes, o un módulo de tema.
+(DX Compose o DX Core) sin WAR ni cambios en el servidor: componentes WCM o un módulo de tema, y un **servicio de
+consentimiento** opcional que emite la cookie desde el servidor (Safari) y guarda la prueba del consentimiento.
 
-Nace de lo que ya hace el aviso de cookies de www.europesip.com, empaquetado como producto reutilizable y
-mejorado para cubrir de serie los requisitos españoles y europeos (LSSI art. 22.2, RGPD y la «Guía sobre el uso de las
-cookies» de la AEPD, actualizada en 2023 y aplicable desde enero de 2024).
+Cubre de serie los requisitos españoles y europeos (LSSI art. 22.2, RGPD y la «Guía sobre el uso de las cookies» de la
+AEPD, actualizada en 2023 y aplicable desde enero de 2024).
 
-> Estado: **prueba de concepto 0.1.0**. Funciona en local con la demo y las pruebas automáticas; todavía no se ha
-> desplegado en ningún portal. Este documento no es asesoramiento jurídico: la política de cookies y la lista de
-> cookies de cada portal las revisa su responsable.
-
-## Propuesta de nombre
-
-| Nombre | Comentario |
-|---|---|
-| **DX Cookie Consent, by EUROPESIP** (recomendado) | Dice exactamente lo que hace; es lo que se busca en el HCL Marketplace y en Google. Prefijo de código `dxcc`. |
-| DX Consent Manager, by EUROPESIP | Más amplio (sirve si más adelante gestiona otros consentimientos: newsletter, formularios). Suena a CMP comercial. |
-| DX Privacy Banner, by EUROPESIP | Corto y visual, pero se queda en el banner y no transmite la parte de Consent Mode, registro y bloqueo. |
+> Estado: **0.2.0**, en producción en [www.europesip.com](https://www.europesip.com) desde el 7 de diciembre de 2026
+> (ES, EN y AR). Este documento no es asesoramiento jurídico: la política de cookies y la lista de cookies de cada
+> portal las revisa su responsable.
 
 ## Qué hace
 
@@ -32,8 +26,13 @@ cookies» de la AEPD, actualizada en 2023 y aplicable desde enero de 2024).
   `data-dxcc-open` o `href="#dxcc-preferences"` (pie de página). Al retirar una categoría borra sus cookies y recarga.
 - **Registro del consentimiento** en una cookie propia (`dxcc_consent`) con identificador, revisión de la política,
   fecha de la primera decisión y de la última, y la elección por categoría. Vuelve a preguntar a los **24 meses**
-  (configurable), al cambiar la revisión de la política o al añadir una categoría. Envío opcional a un servicio de
-  registro (`logEndpoint`) para poder demostrar el consentimiento (RGPD art. 7.1).
+  (configurable), al cambiar la revisión de la política o al añadir una categoría.
+- **Servicio de consentimiento** (opcional, `consentEndpoint`): un servicio HTTP pequeño en el mismo sitio
+  (`POST /consent`, Python con la librería estándar y `pg8000`) que devuelve la cookie con `Set-Cookie` (Safari no la
+  recorta a 7 días como las escritas desde JavaScript) y guarda la **prueba del consentimiento** (RGPD art. 7.1) en
+  PostgreSQL: identificador anónimo, revisión, categorías, fecha, IP truncada (/24 o /48), familia del navegador e
+  idioma, con borrado automático a los 3 años. Límite de peticiones, validación estricta y nada más que eso. Si no
+  está, el módulo funciona igual.
 - **Google Consent Mode v2**: todo `denied` por defecto en el `<head>`, `update` al decidir, evento
   `dxcc_consent_update` en el `dataLayer` para Google Tag Manager.
 - **Integraciones declarativas**: GA4, GTM, Matomo, Microsoft Clarity, Meta Pixel y LinkedIn Insight con solo poner su
@@ -45,7 +44,7 @@ cookies» de la AEPD, actualizada en 2023 y aplicable desde enero de 2024).
 - **CMP de terceros opcional** detrás de la misma interfaz: CookieConsent v3 (Orest Bida, MIT) y Klaro! (BSD-3)
   funcionando y probados; Cookiebot y CookieYes en boceto. El resto del portal no cambia: mismos atributos, mismos
   eventos, mismo Consent Mode.
-- **Sin dependencias**: JavaScript y CSS propios, 13,5 KB + 2,4 KB comprimidos (sin minificar todavía).
+- **Sin dependencias** en el navegador: JavaScript y CSS propios, unos 14 KB + 2,4 KB comprimidos (sin minificar todavía).
 
 ## Probarlo
 
@@ -62,14 +61,16 @@ La demo no hace seguimiento real: el ID de GA4 es ficticio y los «scripts de te
 ### Pruebas
 
 ```bash
-npm test     # node --test test/  (Node 18+, Playwright con Chromium)
+npm install && npx playwright install chromium   # una vez
+npm test     # servicio (python3 -m unittest, 14 pruebas) + navegador (node --test, 19 pruebas)
 ```
 
-Las pruebas usan Playwright; por defecto `/home/andres/dx-video/node_modules/playwright/index.mjs`, o la ruta que se
-indique en `PLAYWRIGHT=...`. Bloquean cualquier petición fuera del servidor local (salvo jsDelivr en las de CMP de
-terceros, que se saltan sin Internet) y comprueban: estado inicial sin cookies ni scripts, igualdad de botones,
-contraste, rechazo, aceptación, segunda capa con teclado, retirada con borrado de cookies, caducidad y revisión, árabe,
-vídeo con un clic, tabla de la política, envío del registro y los dos adaptadores.
+Con Playwright instalado en otra ruta: `PLAYWRIGHT=/ruta/node_modules/playwright/index.mjs npm test`. Las pruebas del
+navegador arrancan el servicio de consentimiento real (`STORE=memory`), bloquean cualquier petición fuera del servidor
+local (salvo jsDelivr en las de CMP de terceros, que se saltan sin Internet) y comprueban: estado inicial sin cookies ni
+scripts, igualdad de botones, contraste, rechazo, aceptación, segunda capa con teclado, retirada con borrado de cookies,
+caducidad y revisión, árabe, vídeo con un clic, tabla de la política, registro, los dos adaptadores, la cookie emitida
+por el servicio, su renovación, el funcionamiento sin servicio y el borrado de cookies que dejó un aviso anterior.
 
 ## Usarlo en un portal
 
@@ -97,12 +98,32 @@ document.addEventListener('consent:changed', (e) => console.log(e.detail.consent
 DXCookieConsent.showPreferences();
 ```
 
+## Servicio de consentimiento
+
+```bash
+STORE=memory COOKIE_SECURE=false python3 service/consent_service.py     # local, sin base de datos
+```
+
+En Kubernetes: [deploy/k8s/](deploy/k8s/README.md) (namespace, PostgreSQL con CloudNativePG, Deployment sin imagen
+propia —`python:3.12.8-slim` + código en un ConfigMap + `pg8000` con versión fija—, NetworkPolicy y ruta de Traefik con
+límite de peticiones para `Host(portal) && Path(/consent)`). En el portal: `"consentEndpoint": "/consent"` en la
+configuración. API y datos que guarda: [docs/ESPECIFICACION.md](docs/ESPECIFICACION.md#61-servicio-de-consentimiento-consentendpoint).
+
+## Ejemplo real: www.europesip.com
+
+[examples/www.europesip.com/](examples/www.europesip.com/README.md): el componente WCM que sustituyó al aviso anterior
+(inyectado en el pie por el tema), su configuración (Google Tag Manager con Consent Mode v2, solo analíticas), la
+política de cookies en ES/EN/AR generada desde la misma lista de cookies y cómo se publicaron JS y CSS como componentes
+de fichero de WCM.
+
 ## Documentación
 
 - [docs/ANALISIS.md](docs/ANALISIS.md): requisitos legales con fuentes, estado actual de www.europesip.com, comparativa de
   CMP, arquitectura, opciones de empaquetado en DX con la recomendación, fases y riesgos.
 - [docs/ESPECIFICACION.md](docs/ESPECIFICACION.md): esquema de configuración, API JavaScript, eventos, atributos
-  declarativos e interfaz de adaptadores.
+  declarativos, servicio de consentimiento e interfaz de adaptadores.
+- [docs/MARKETPLACE.md](docs/MARKETPLACE.md): borrador de la ficha para el HCL Marketplace.
+- [CHANGELOG.md](CHANGELOG.md): cambios por versión.
 - [dx/README.md](dx/README.md): cómo llega a un portal DX (librería WCM, módulo de tema, Script Application y
   manifiestos del DX Delivery Operator, en boceto).
 
@@ -112,6 +133,9 @@ DXCookieConsent.showPreferences();
 src/dx-cookie-consent.js     núcleo (banner, almacenamiento, Consent Mode, bloqueo, integraciones, API)
 src/dx-cookie-consent.css    estilos con prefijo dxcc- y variables CSS para el tema
 src/adapters/                CookieConsent v3, Klaro!, Cookiebot (boceto), CookieYes (boceto)
+service/                     servicio de consentimiento (Python) y sus pruebas
+deploy/k8s/                  manifiestos de Kubernetes del servicio (CNPG, Deployment, Traefik)
+examples/www.europesip.com/  despliegue real: componente WCM, configuración y política de cookies
 demo/                        página de demostración y scripts de terceros falsos
 test/                        pruebas extremo a extremo (node --test + Playwright)
 dx/                          empaquetado para HCL DX (WCM, tema, Script Application, operador)
@@ -120,6 +144,11 @@ docs/                        análisis y especificación
 
 ## Licencia
 
-MIT, © 2026 EuropeSIP Communications, S.L. Ver [LICENSE](LICENSE). Los CMP de terceros que se cargan de forma opcional
+MIT, © 2026 EuropeSIP Communications, S.L. Ver [LICENSE](LICENSE) y [AGENTS.md](AGENTS.md) (atribución). Los CMP de terceros que se cargan de forma opcional
 tienen sus propias licencias (CookieConsent: MIT; Klaro!: BSD-3-Clause) o condiciones de servicio (Cookiebot, CookieYes).
 HCL, HCL DX y DX Compose son marcas de HCL Technologies; este módulo no es un producto de HCL.
+
+## Repositorios
+
+- GitLab (principal): https://gitlab.k3s.europesip.com/opensource/dx-cookie-consent
+- GitHub (réplica): https://github.com/europesip/dx-cookie-consent

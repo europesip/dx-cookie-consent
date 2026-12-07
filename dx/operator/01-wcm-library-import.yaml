@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 EuropeSIP Communications, S.L.
 # DX Cookie Consent, by EUROPESIP - install the WCM library "DX Cookie Consent" with the DX Delivery Operator.
 # SKETCH: not applied to any cluster. The library export (WCM data, .tar.bz2) would be published by the CI of this
 # repository as an ORAS artifact, e.g.:  oras push <registry>/dx-cookie-consent/wcm:0.1.0 dx-cookie-consent-wcm.tar.bz2
