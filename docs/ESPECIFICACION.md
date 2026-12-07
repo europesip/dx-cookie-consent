@@ -110,8 +110,8 @@ usarlo como activador en GTM.
 | Rechazar | Sigue todo `denied`; GTM sigue funcionando sin cookies | Nada de Google |
 | Retirar | Se borran las cookies de la categoría (`_ga*`), se recarga y la página vuelve a `denied` | Se borran y se recarga sin Google |
 
-Solo `gtm` y `ga4` se adelantan (respetan Consent Mode); Matomo, Clarity, Meta Pixel, LinkedIn y los scripts
-declarativos (`data-category`) esperan siempre al consentimiento. En ningún modo se escriben cookies de Google antes de
+Solo `gtm` y `ga4` se adelantan (respetan Consent Mode), y `matomo` si se configura sin cookies (2.3.1); Clarity, Meta
+Pixel, LinkedIn y los scripts declarativos (`data-category`) esperan siempre al consentimiento. En ningún modo se escriben cookies de Google antes de
 aceptar.
 
 > **Nota legal.** En España y la UE, el CEPD (Directrices 2/2023 sobre el alcance técnico del art. 5.3 de la Directiva
@@ -129,12 +129,28 @@ la URL del script (útil para GTM en servidor, un proxy propio o pruebas).
 |---|---|---|---|
 | `gtm` | `id`, `src` | `analytics` | `gtm.start` y `gtm.js?id=` |
 | `ga4` | `id`, `config`, `src` | `analytics` | `gtag('js')`, `gtag('config', id, config)` y `gtag/js?id=` |
-| `matomo` | `url`, `siteId`, `src` | `analytics` | `_paq` y `matomo.js` |
+| `matomo` | `url`, `siteId`, `src`, `cookieless` | `analytics` | `_paq` y `matomo.js`; con `cookieless`, ver 2.3.1 |
 | `clarity` | `id`, `src` | `analytics` | `clarity('consentv2', ...)` y la etiqueta |
 | `metaPixel` | `id`, `src` | `marketing` | `fbq('consent','grant')`, `init`, `PageView` |
 | `linkedin` | `partnerId`, `src` | `marketing` | Insight Tag |
 
 Ejemplo: `"integrations": { "gtm": { "id": "GTM-XXXXXXX" }, "clarity": { "id": "abcd1234", "category": ["analytics"] } }`
+
+#### 2.3.1 Matomo sin cookies (`"cookieless": true`, desde 0.5.0)
+
+El equivalente en Matomo del modo avanzado de Google, con la [API de consentimiento de Matomo](https://developer.matomo.org/guides/tracking-consent).
+Por defecto está desactivado y Matomo solo se carga con consentimiento.
+
+| | `"cookieless": true` |
+|---|---|
+| Antes de decidir | Matomo se carga al inicio con `requireCookieConsent` antes de `trackPageView`: envía las visitas **sin cookies** |
+| Aceptar `analytics` | `setCookieConsentGiven` (en cada página mientras dure el consentimiento: Matomo no lo recuerda) y escribe `_pk_*` |
+| Rechazar | `forgetCookieConsentGiven`: sigue midiendo sin cookies |
+| Retirar | `forgetCookieConsentGiven`, se borran las cookies declaradas de la categoría y se recarga sin cookies de Matomo |
+
+`DXCookieConsent.isCookieless('matomo')` (y `'gtm'`, `'ga4'`) dice si una integración funciona sin cookies antes de la
+decisión; DX Analytics lo usa para enviar sus eventos a Matomo en ese estado. Declara `_pk_id.*`, `_pk_ses.*` en la
+categoría `analytics` para que aparezcan en la política y se borren al retirar. La nota legal de 2.2.1 aplica igual.
 
 ### 2.4 Textos
 

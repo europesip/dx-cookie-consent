@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 — 2026-12-07
+
+- **Matomo cookieless mode** (opt-in, `integrations.matomo.cookieless: true`, issue #1): Matomo loads at page start
+  with `requireCookieConsent` and measures without cookies before the decision; accepting `analytics` sends
+  `setCookieConsentGiven` (on every page), rejecting or withdrawing sends `forgetCookieConsentGiven`. Default unchanged
+  (Matomo only with consent). Same legal note as Google Consent Mode advanced.
+- New API `isCookieless(name)` (Matomo cookieless, `gtm` / `ga4` in advanced mode), used by DX Analytics 0.2.0.
+- Demo `?matomo=1` / `?matomo=cookieless` with a fake `matomo.js`; 2 new browser tests (36 browser + 16 service).
+- README ES/EN: cross-links with the companion product DX Analytics, by EUROPESIP.
+
 ## 0.4.2 — 2026-12-07
 
 - **Back to the MIT licence.** 0.4.1 was briefly published under AGPL-3.0; from 0.4.2 the project is MIT again

@@ -1,5 +1,5 @@
 /*!
- * DX Cookie Consent, by EUROPESIP - v0.4.2
+ * DX Cookie Consent, by EUROPESIP - v0.5.0
  * Cookie consent module for HCL DX (DX Compose / DX Core) portals.
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 EuropeSIP Communications, S.L.
@@ -9,7 +9,7 @@
 
   if (w.DXCookieConsent && w.DXCookieConsent.__loaded) return; // rendered twice by WCM (head + foot): keep the first
 
-  var VERSION = '0.4.2';
+  var VERSION = '0.5.0';
   var SCHEMA = 1;
   var DAY = 864e5;
   var BROWSER_COOKIE_CAP_DAYS = 400; // Chrome caps cookie lifetime at 400 days
@@ -514,9 +514,11 @@
     },
     matomo: {
       category: ['analytics'],
-      load: function (o) {
+      load: function (o, cats) {
         var p = w._paq = w._paq || [];
         var base = o.url.replace(/\/?$/, '/');
+        // Cookieless mode (opt-in): Matomo tracks without cookies until setCookieConsentGiven (see matomoConsent)
+        if (o.cookieless) { p.push(['requireCookieConsent']); if (allowed(cats, o.category || ['analytics'])) p.push(['setCookieConsentGiven']); }
         p.push(['trackPageView']); p.push(['enableLinkTracking']);
         p.push(['setTrackerUrl', base + 'matomo.php']); p.push(['setSiteId', String(o.siteId)]);
         return loadScript(o.src || (base + 'matomo.js'));
@@ -560,13 +562,28 @@
 
   var GOOGLE_TAGS = ['gtm', 'ga4'];   // tags that honour Consent Mode and may run cookieless in advanced mode
   function advancedMode() { var g = cfg.googleConsentMode || {}; return !!g.enabled && g.mode !== 'basic'; }
+  // Integrations that run before the decision without cookies: Google tags in advanced mode, Matomo with cookieless
+  function cookielessIntegration(name) {
+    var o = (cfg.integrations || {})[name];
+    if (!o || o.enabled === false) return false;
+    if (name === 'matomo') return !!o.cookieless;
+    return advancedMode() && GOOGLE_TAGS.indexOf(name) !== -1;
+  }
+  function anyCookieless() { return Object.keys(cfg.integrations || {}).some(cookielessIntegration); }
+  // Matomo cookieless mode: cookie consent follows the analytics category on every page and every decision
+  function matomoConsent(cats) {
+    var o = (cfg.integrations || {}).matomo;
+    if (!o || !o.cookieless || !loaded.matomo) return;
+    var p = w._paq = w._paq || [];
+    p.push([allowed(cats, o.category || INTEGRATIONS.matomo.category) ? 'setCookieConsentGiven' : 'forgetCookieConsentGiven']);
+  }
 
   function runIntegrations(cats) {
     var conf = cfg.integrations || {};
     Object.keys(conf).forEach(function (name) {
       var o = conf[name], def = INTEGRATIONS[name];
       if (!o || o.enabled === false || !def || loaded[name]) return;
-      var cookieless = advancedMode() && GOOGLE_TAGS.indexOf(name) !== -1;
+      var cookieless = cookielessIntegration(name);
       if (!cookieless && !allowed(cats, o.category || def.category)) return;
       loaded[name] = true;
       def.load(o, cats).catch(function (e) { if (w.console) console.warn(e.message); });
@@ -717,7 +734,9 @@
     if (!meta.initial) cleanCookies(categoryNames().filter(function (c) { return !next[c] && lost.indexOf(c) === -1; }));
     w.dataLayer = w.dataLayer || [];
     w.dataLayer.push({ event: 'dxcc_consent_update', dxcc_categories: next });
+    var matomoBefore = !!loaded.matomo;
     runIntegrations(next);
+    if (matomoBefore && !meta.initial) matomoConsent(next);
     processDom(d);
     var detail = { consent: api.getConsent(), changed: lost, first: first, initial: !!meta.initial };
     if (!meta.initial) {
@@ -1064,6 +1083,8 @@
     },
     // Opt-out / notice: keep the defaults shown in the notice (stores an explicit decision)
     acceptDefaults: function () { return decide(state ? state.categories : (optIn() ? allCats(false) : implicitCategories()), 'ok'); },
+    // Integrations running without cookies before the decision (Consent Mode advanced, Matomo cookieless)
+    isCookieless: function (name) { return cookielessIntegration(name); },
     hasConsent: function (cat) { return allowed(state ? state.categories : null, cat); },
     acceptAll: function () { return decide(allCats(true), 'accept_all'); },
     rejectAll: function () { return decide(allCats(false), 'reject_all'); },
@@ -1164,7 +1185,7 @@
         .catch(function () { /* keep the fallback profile */ });
     }
     // Consent Mode advanced: Google tags start now, after the default (denied) and any stored update
-    if (advancedMode()) runIntegrations(state ? state.categories : null);
+    if (anyCookieless()) runIntegrations(state ? state.categories : null);
   }
 
   w.DXCookieConsent = api;

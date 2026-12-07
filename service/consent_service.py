@@ -29,7 +29,7 @@ import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "0.4.2"
+VERSION = "0.5.0"
 DAY_MS = 86_400_000
 log = logging.getLogger("dxcc-consent")
 

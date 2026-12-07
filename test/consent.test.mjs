@@ -451,6 +451,48 @@ test('Consent Mode advanced: withdrawal deletes _ga cookies and the next page is
   await context.close();
 });
 
+test('Matomo: without cookieless it loads only after consent', async () => {
+  const { context, page } = await open('?matomo=1');
+  await page.waitForSelector('.dxcc-banner:not([hidden])');
+  assert.equal((await demo(page)).matomo, undefined, 'not loaded before the decision');
+  assert.equal(await page.evaluate(() => DXCookieConsent.isCookieless('matomo')), false);
+  await page.click('.dxcc-banner [data-dxcc-action=accept]');
+  await page.waitForFunction(() => window.__dxccDemo && window.__dxccDemo.matomo);
+  assert.ok(!(await demo(page)).matomoCalls.includes('requireCookieConsent'));
+  await context.close();
+});
+
+test('Matomo cookieless mode: loads before consent without cookies, cookies only after accept, forgotten on withdrawal', async () => {
+  const { context, page } = await open('?matomo=cookieless');
+  await page.waitForFunction(() => window.__dxccDemo && window.__dxccDemo.matomo);
+  assert.equal(await page.evaluate(() => DXCookieConsent.isCookieless('matomo')), true);
+  let calls = (await demo(page)).matomoCalls;
+  assert.ok(calls.indexOf('requireCookieConsent') !== -1 && calls.indexOf('requireCookieConsent') < calls.indexOf('trackPageView'), calls.join(','));
+  assert.ok(!(await context.cookies()).some((c) => c.name.startsWith('_pk_')), 'no Matomo cookie before consent');
+  await page.click('.dxcc-banner [data-dxcc-action=accept]');
+  assert.equal((await demo(page)).matomoCalls.at(-1), 'setCookieConsentGiven');
+  assert.ok((await context.cookies()).some((c) => c.name.startsWith('_pk_')), 'cookies after accept');
+  // withdrawal (no reload) -> forgetCookieConsentGiven
+  await page.evaluate(() => { DXCookieConsent.getConfig(); });
+  await page.click('.dxcc-fab');
+  await page.uncheck('input[data-dxcc-category=analytics]', { force: true });
+  const nav = page.waitForNavigation().catch(() => null);
+  await page.click('.dxcc-modal [data-dxcc-action=save]');
+  await nav;
+  await page.waitForFunction(() => window.__dxccDemo && window.__dxccDemo.matomo);
+  calls = (await demo(page)).matomoCalls;
+  assert.ok(calls.includes('requireCookieConsent') && !calls.includes('setCookieConsentGiven'), 'next page: cookieless again ' + calls.join(','));
+  assert.ok(!(await context.cookies()).some((c) => c.name.startsWith('_pk_')), 'Matomo cookies gone');
+  await context.close();
+  // reject from the banner: forgetCookieConsentGiven, still cookieless
+  const r = await open('?matomo=cookieless');
+  await r.page.waitForFunction(() => window.__dxccDemo && window.__dxccDemo.matomo);
+  await r.page.click('.dxcc-banner [data-dxcc-action=reject]');
+  assert.equal((await demo(r.page)).matomoCalls.at(-1), 'forgetCookieConsentGiven');
+  assert.ok(!(await r.context.cookies()).some((c) => c.name.startsWith('_pk_')));
+  await r.context.close();
+});
+
 test('Consent Mode basic: no Google tag before consent', async () => {
   const { context, page, external } = await open('', { gcm: 'basic' });
   await page.waitForSelector('.dxcc-banner:not([hidden])');

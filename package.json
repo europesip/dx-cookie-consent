@@ -1,6 +1,6 @@
 {
   "name": "dx-cookie-consent",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "DX Cookie Consent, by EUROPESIP: cookie consent module for HCL DX portals (DX Compose and DX Core), with an optional consent service",
   "license": "MIT",
   "author": "EuropeSIP Communications, S.L.",

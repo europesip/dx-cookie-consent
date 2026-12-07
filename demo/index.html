@@ -19,6 +19,8 @@
       if (q.get('gcm')) c.googleConsentMode = Object.assign({}, c.googleConsentMode, { mode: q.get('gcm') });
       if (q.get('profile')) c.jurisdiction = q.get('profile');
       if (q.get('country')) c.country = q.get('country');
+      // ?matomo=1 (only with consent) or ?matomo=cookieless (Matomo cookieless mode): fake matomo.js, no network
+      if (q.get('matomo')) c.integrations = Object.assign({}, c.integrations, { matomo: { url: location.origin + '/demo/fake/', siteId: 1, src: 'fake/matomo.js', cookieless: q.get('matomo') === 'cookieless' } });
     })();
   </script>
 

@@ -9,7 +9,14 @@ consentimiento** opcional que emite la cookie desde el servidor (Safari) y guard
 Cubre de serie los requisitos españoles y europeos (LSSI art. 22.2, RGPD y la «Guía sobre el uso de las cookies» de la
 AEPD, actualizada en 2023 y aplicable desde enero de 2024).
 
-> Estado: **0.4.2**, en producción en [www.europesip.com](https://www.europesip.com) desde el 7 de diciembre de 2026
+**Producto complementario: [DX Analytics, by EUROPESIP](https://www.europesip.com/es/europesip/productos/dx-analytics)**
+(MIT, [GitLab](https://gitlab.k3s.europesip.com/opensource/dx-analytics) · [GitHub](https://github.com/europesip/dx-analytics)).
+**DX Cookie Consent decide qué puede ejecutarse; DX Analytics aporta qué medir**: el contexto de HCL DX y los eventos
+propios de un portal (búsquedas, descargas de DAM y WCM, formularios, vídeos…) hacia GTM, GA4, Matomo o HCL Discover,
+siempre según la decisión que guarda este módulo. Página del producto: [ES](https://www.europesip.com/es/europesip/productos/dx-cookie-consent) ·
+[EN](https://www.europesip.com/en/europesip/productos/dx-cookie-consent) · [AR](https://www.europesip.com/ar/europesip/productos/dx-cookie-consent).
+
+> Estado: **0.5.0**, en producción en [www.europesip.com](https://www.europesip.com) desde el 7 de diciembre de 2026
 > (ES, EN y AR). Este documento no es asesoramiento jurídico: la política de cookies y la lista de cookies de cada
 > portal las revisa su responsable.
 
@@ -41,7 +48,8 @@ AEPD, actualizada en 2023 y aplicable desde enero de 2024).
   modo avanzado tiene riesgo legal y lo decide el responsable del sitio (ver
   [ESPECIFICACION 2.2.1](docs/ESPECIFICACION.md#221-modo-avanzado-y-modo-básico)).
 - **Integraciones declarativas**: GA4, GTM, Matomo, Microsoft Clarity, Meta Pixel y LinkedIn Insight con solo poner su
-  ID en la configuración. Vídeos de YouTube y Vimeo con aviso y «cargar solo este vídeo» (`youtube-nocookie.com`).
+  ID en la configuración. **Matomo sin cookies** (opcional, `"cookieless": true`): mide antes de decidir sin cookies
+  (`requireCookieConsent`) y solo escribe cookies al aceptar; mismo aviso legal que el modo avanzado de Google. Vídeos de YouTube y Vimeo con aviso y «cargar solo este vídeo» (`youtube-nocookie.com`).
 - **Perfiles por jurisdicción** (`jurisdiction`): UE (RGPD, por defecto), Reino Unido, EE. UU. (opt-out con «Do Not
   Sell or Share» y Global Privacy Control), Arabia Saudí, Emiratos, Brasil, solo aviso o propio; manual o automático
   por el país que indique el servidor (con el más estricto si no se sabe). El idioma es independiente de la
@@ -62,6 +70,7 @@ cd dx-cookie-consent
 python3 -m http.server 8080       # o: npm run demo
 # http://localhost:8080/demo/index.html            banner propio en español
 # http://localhost:8080/demo/index.html?lang=ar    árabe, de derecha a izquierda
+# http://localhost:8080/demo/index.html?matomo=cookieless   Matomo sin cookies antes de decidir (?matomo=1: solo con consentimiento)
 # http://localhost:8080/demo/index.html?cmp=orestbida   o ?cmp=klaro: CMP de terceros desde CDN con versión fija
 ```
 

@@ -9,7 +9,14 @@ from the server (Safari) and keeps the proof of consent.
 It covers the Spanish and European requirements out of the box (LSSI art. 22.2, GDPR and the cookie guidelines of the
 Spanish Data Protection Agency, AEPD, updated in 2023 and applicable since January 2024).
 
-> Status: **0.4.2**, in production on [www.europesip.com](https://www.europesip.com) since 7 December 2026 (ES, EN
+**Companion product: [DX Analytics, by EUROPESIP](https://www.europesip.com/en/europesip/productos/dx-analytics)**
+(MIT, [GitLab](https://gitlab.k3s.europesip.com/opensource/dx-analytics) · [GitHub](https://github.com/europesip/dx-analytics)).
+**DX Cookie Consent decides what may run; DX Analytics brings what to measure**: the HCL DX context and the events of a
+portal (searches, DAM and WCM downloads, forms, videos…) to GTM, GA4, Matomo or HCL Discover, always following the
+decision stored by this module. Product page: [ES](https://www.europesip.com/es/europesip/productos/dx-cookie-consent) ·
+[EN](https://www.europesip.com/en/europesip/productos/dx-cookie-consent) · [AR](https://www.europesip.com/ar/europesip/productos/dx-cookie-consent).
+
+> Status: **0.5.0**, in production on [www.europesip.com](https://www.europesip.com) since 7 December 2026 (ES, EN
 > and AR). This is not legal advice: each portal's controller reviews its cookie policy, cookie list and texts.
 
 ## What it does
@@ -39,7 +46,8 @@ Spanish Data Protection Agency, AEPD, updated in 2023 and applicable since Janua
   and the Spanish AEPD consider requests that transmit device information to be within scope even without cookies;
   advanced mode carries legal risk and the site owner decides (basic is the cautious choice).
 - **Declarative integrations**: GA4, GTM, Matomo, Microsoft Clarity, Meta Pixel and LinkedIn Insight from their ID in
-  the configuration. YouTube and Vimeo videos with a notice and «load this video only» (`youtube-nocookie.com`).
+  the configuration. **Matomo cookieless** (optional, `"cookieless": true`): measures before the decision without
+  cookies (`requireCookieConsent`) and writes cookies only after accept; same legal note as Google's advanced mode. YouTube and Vimeo videos with a notice and «load this video only» (`youtube-nocookie.com`).
 - **Jurisdiction profiles** (`jurisdiction`): EU (GDPR, default), UK, US (opt-out with «Do Not Sell or Share» and
   Global Privacy Control), Saudi Arabia, UAE, Brazil, notice-only or custom; set per site or automatically from the
   country provided by the server (strictest when unknown). Language is independent from jurisdiction. Table, sources
@@ -56,6 +64,7 @@ Spanish Data Protection Agency, AEPD, updated in 2023 and applicable since Janua
 python3 -m http.server 8080       # or: npm run demo
 # http://localhost:8080/demo/index.html            built-in banner in Spanish
 # http://localhost:8080/demo/index.html?lang=ar    Arabic, right to left
+# http://localhost:8080/demo/index.html?matomo=cookieless   Matomo without cookies before the decision (?matomo=1: consent only)
 # http://localhost:8080/demo/index.html?cmp=orestbida   or ?cmp=klaro: third-party CMP from a pinned CDN version
 ```
 
