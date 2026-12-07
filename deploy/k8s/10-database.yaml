@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 EuropeSIP Communications, S.L.
 # Own PostgreSQL (CloudNativePG), one small instance. The operator creates the Secret consent-db-app
 # (username, password, host, dbname, uri). The service creates its table on start.

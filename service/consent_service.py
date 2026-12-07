@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 EuropeSIP Communications, S.L.
 """DX Cookie Consent, by EUROPESIP - consent service.
 
@@ -29,7 +29,7 @@ import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "0.4.1"
+VERSION = "0.4.2"
 DAY_MS = 86_400_000
 log = logging.getLogger("dxcc-consent")
 

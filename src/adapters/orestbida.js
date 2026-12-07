@@ -1,7 +1,7 @@
 /*!
  * DX Cookie Consent, by EUROPESIP - adapter for CookieConsent v3 by Orest Bida (MIT)
  * https://github.com/orestbida/cookieconsent
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: MIT
  *
  * The CMP draws the banner and stores its own cookie (cc_cookie); the DX Cookie Consent core keeps doing Consent
  * Mode, integrations, script/iframe blocking and events, so the rest of the portal does not change.

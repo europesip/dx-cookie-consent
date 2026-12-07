@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 EuropeSIP Communications, S.L.
 # python:3.12.8-slim + the code from the ConfigMap (20-configmap.yaml, generated from service/consent_service.py)
 # + pg8000 and its dependencies installed with pinned versions in an initContainer. Nothing is built.

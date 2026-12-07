@@ -1,6 +1,6 @@
 /*!
  * DX Cookie Consent, by EUROPESIP - adapter for Klaro! (BSD-3-Clause, https://github.com/klaro-org/klaro-js)
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: MIT
  *
  * Each DX Cookie Consent category becomes one Klaro "service" (dxcc-<category>), so Klaro shows one switch per
  * category. Klaro stores its own cookie (klaro); the core keeps Consent Mode, integrations, blocking and events.

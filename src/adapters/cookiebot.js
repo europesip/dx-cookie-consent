@@ -1,6 +1,6 @@
 /*!
  * DX Cookie Consent, by EUROPESIP - adapter for Cookiebot (Usercentrics), SaaS. EXPERIMENTAL: not tested yet.
- * SPDX-License-Identifier: AGPL-3.0-only
+ * SPDX-License-Identifier: MIT
  *
  * Needs a Cookiebot account (Domain Group ID). Cookiebot runs in manual blocking mode and with its own Consent Mode
  * disabled, so the core keeps blocking, Consent Mode and integrations. The cookie list lives in the Cookiebot

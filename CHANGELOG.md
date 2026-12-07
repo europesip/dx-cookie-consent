@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 — 2026-12-07
+
+- **Back to the MIT licence.** 0.4.1 was briefly published under AGPL-3.0; from 0.4.2 the project is MIT again
+  (`LICENSE`, SPDX headers, `package.json`, README, AGENTS.md and the draft Marketplace listing). No functional changes.
+
 ## 0.4.1 — 2026-12-07
 
 - **Licence change: AGPL-3.0-only** (was MIT). `LICENSE` with the full AGPL-3.0 text, SPDX headers

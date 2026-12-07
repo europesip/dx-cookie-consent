@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: MIT
 # Copyright (c) 2026 EuropeSIP Communications, S.L.
 """Unit and HTTP tests of the consent service (no database: STORE=memory). Run: python3 -m unittest discover service"""
 import http.client
