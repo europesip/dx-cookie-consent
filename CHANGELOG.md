@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.0 — 2026-12-07
+
+- **Jurisdiction profiles** (`jurisdiction`): `eu-gdpr` (default, unchanged behaviour), `uk`, `us-opt-out` (CCPA/CPRA
+  and state laws: on by default, «Do Not Sell or Share My Personal Information», «Your Privacy Choices», Global Privacy
+  Control honoured), `ksa-pdpl` and `uae` (opt-in with an international transfer notice), `brazil-lgpd` (opt-in,
+  Portuguese texts), `notice-only` and `custom` (`profiles`). Each profile sets the legal model, default categories,
+  first-layer buttons, re-ask period and recommended proof retention. Language stays independent from jurisdiction.
+- `jurisdiction: "auto"` by visitor country from `country`, `<meta name="dxcc-country">`, `<html data-dxcc-country>`
+  or `countryEndpoint`; unknown → `fallbackProfile` (`eu-gdpr`). No GeoIP database is bundled.
+- Consent Mode: defaults follow the profile; `googleConsentMode.regions` emits region-specific defaults.
+- Portuguese (pt) texts. New API: `getJurisdiction()`, `setJurisdiction()`, `doNotSell()`, `acceptDefaults()`.
+- Consent service: stores `profile` and `gpc` (also from the `Sec-GPC` header), cookie field `p`, new actions `ok`
+  and `do_not_sell`, optional `GET /consent/country` from `COUNTRY_HEADER`.
+- Docs: `docs/PROFILES.md` / `docs/PERFILES.md` with the regional table and sources (not legal advice).
+- Tests: 16 service + 34 browser tests (12 new for the profiles).
+
 ## 0.3.0 — 2026-12-07
 
 - **Google Consent Mode v2 advanced mode**, new option `googleConsentMode.mode` (`"advanced"` by default, or

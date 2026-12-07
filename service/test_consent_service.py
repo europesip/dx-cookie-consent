@@ -55,7 +55,7 @@ class Helpers(unittest.TestCase):
     def test_validate_accepts_module_payload_and_drops_extras(self):
         c, now = cfg(), int(time.time() * 1000)
         d = cs.validate(decision(url="https://x/?email=a@b.c", userAgent="full UA", extra="x"), now, c)
-        self.assertEqual(set(d), {"consent_id", "revision", "categories", "action", "created", "updated", "language", "source", "module"})
+        self.assertEqual(set(d), {"consent_id", "revision", "categories", "action", "created", "updated", "language", "source", "module", "profile", "gpc"})
         self.assertEqual(d["categories"], {"necessary": True, "analytics": False})
 
     def test_validate_rejects_bad_input(self):
@@ -115,7 +115,7 @@ class Manifests(unittest.TestCase):
 class Http(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.cfg = cfg(RATE_LIMIT_BURST=5, RATE_LIMIT_PER_MINUTE=1)
+        cls.cfg = cfg(RATE_LIMIT_BURST=5, RATE_LIMIT_PER_MINUTE=1, COUNTRY_HEADER="CF-IPCountry")
         cls.server, cls.store = cs.build(cls.cfg)
         cls.port = cls.server.server_address[1]
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
@@ -148,6 +148,23 @@ class Http(unittest.TestCase):
         self.assertEqual(row["ua_family"], "Firefox")
         self.assertEqual(row["action"], "accept_all")
         self.assertNotIn("url", row)
+
+    def test_profile_and_gpc_are_stored(self):
+        before = len(self.store.rows)
+        st, h, _ = self.post(decision(action="do_not_sell", profile="us-opt-out"), {"Sec-GPC": "1"}, ip="198.51.100.202")
+        self.assertEqual(st, 200)
+        row = self.store.rows[before]
+        self.assertEqual((row["profile"], row["gpc"]), ("us-opt-out", True))
+        self.assertIn("%22p%22%3A%22us-opt-out%22", h["Set-Cookie"])
+        st, h, _ = self.post(decision(profile="Bad Profile!"), ip="198.51.100.203")
+        self.assertIsNone(self.store.rows[-1]["profile"])
+
+    def test_country_endpoint(self):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        c.request("GET", "/consent/country", headers={"CF-IPCountry": "us"})
+        r = c.getresponse()
+        self.assertEqual(json.loads(r.read())["country"], "US")
+        c.close()
 
     def test_refresh_reissues_without_storing(self):
         before = len(self.store.rows)

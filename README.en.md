@@ -9,7 +9,7 @@ from the server (Safari) and keeps the proof of consent.
 It covers the Spanish and European requirements out of the box (LSSI art. 22.2, GDPR and the cookie guidelines of the
 Spanish Data Protection Agency, AEPD, updated in 2023 and applicable since January 2024).
 
-> Status: **0.3.0**, in production on [www.europesip.com](https://www.europesip.com) since 7 December 2026 (ES, EN
+> Status: **0.4.0**, in production on [www.europesip.com](https://www.europesip.com) since 7 December 2026 (ES, EN
 > and AR). This is not legal advice: each portal's controller reviews its cookie policy, cookie list and texts.
 
 ## What it does
@@ -40,7 +40,11 @@ Spanish Data Protection Agency, AEPD, updated in 2023 and applicable since Janua
   advanced mode carries legal risk and the site owner decides (basic is the cautious choice).
 - **Declarative integrations**: GA4, GTM, Matomo, Microsoft Clarity, Meta Pixel and LinkedIn Insight from their ID in
   the configuration. YouTube and Vimeo videos with a notice and «load this video only» (`youtube-nocookie.com`).
-- **Multilingual**: ES, EN and AR (right to left) included; any other language is added in the configuration.
+- **Jurisdiction profiles** (`jurisdiction`): EU (GDPR, default), UK, US (opt-out with «Do Not Sell or Share» and
+  Global Privacy Control), Saudi Arabia, UAE, Brazil, notice-only or custom; set per site or automatically from the
+  country provided by the server (strictest when unknown). Language is independent from jurisdiction. Table, sources
+  and country headers in [docs/PROFILES.md](docs/PROFILES.md) (not legal advice).
+- **Multilingual**: ES, EN, AR (right to left) and PT included; any other language is added in the configuration.
 - **Cookie policy table** generated from the same configuration (`<div data-dxcc-cookie-table>`).
 - **Optional third-party CMP** behind the same interface: CookieConsent v3 (Orest Bida, MIT) and Klaro! (BSD-3)
   working and tested; Cookiebot and CookieYes sketched.
@@ -57,7 +61,7 @@ python3 -m http.server 8080       # or: npm run demo
 
 ```bash
 npm install && npx playwright install chromium   # once
-npm test     # service (python3 -m unittest, 14 tests) + browser (node --test, 22 tests)
+npm test     # service (python3 -m unittest, 16 tests) + browser (node --test, 34 tests)
 ```
 
 With Playwright installed elsewhere: `PLAYWRIGHT=/path/node_modules/playwright/index.mjs npm test`.

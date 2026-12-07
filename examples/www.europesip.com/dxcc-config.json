@@ -1,5 +1,6 @@
 {
   "revision": 3,
+  "jurisdiction": "eu-gdpr",
   "maxAgeDays": 730,
   "consentEndpoint": "/consent",
   "policyUrl": {

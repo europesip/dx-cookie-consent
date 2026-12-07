@@ -29,7 +29,7 @@ import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 DAY_MS = 86_400_000
 log = logging.getLogger("dxcc-consent")
 
@@ -62,6 +62,9 @@ class Config:
         self.client_ip_header = g("CLIENT_IP_HEADER", "X-Forwarded-For")  # set by the reverse proxy (Traefik)
         self.max_body = int(g("MAX_BODY_BYTES", "4096"))
         self.store = g("STORE", "postgres")
+        # GET /consent/country answers the visitor country from a header set by the CDN or proxy (CF-IPCountry,
+        # CloudFront-Viewer-Country, X-Country-Code...). Empty = endpoint disabled. No GeoIP database is bundled.
+        self.country_header = g("COUNTRY_HEADER", "")
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -70,7 +73,8 @@ class Config:
 CATEGORY_RE = re.compile(r"^[a-z][a-z0-9_-]{0,31}$")
 LANG_RE = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$")
 TOKEN_RE = re.compile(r"^[A-Za-z0-9._/-]{1,64}$")
-ACTIONS = {"accept_all", "reject_all", "custom", "embed", "save", "refresh"}
+ACTIONS = {"accept_all", "reject_all", "custom", "embed", "save", "refresh", "ok", "do_not_sell"}
+PROFILE_RE = re.compile(r"^[a-z][a-z0-9-]{1,31}$")
 MAX_CATEGORIES = 12
 
 
@@ -152,8 +156,11 @@ def validate(body, now_ms, cfg):
     source = source if isinstance(source, str) and TOKEN_RE.match(source) else "builtin"
     module = body.get("module")
     module = module if isinstance(module, str) and TOKEN_RE.match(module) else None
+    profile = body.get("profile")
+    profile = profile if isinstance(profile, str) and PROFILE_RE.match(profile) else None
+    gpc = body.get("gpc") is True
     return {"consent_id": cid, "revision": rev, "categories": out_cats, "action": action, "created": created,
-            "updated": updated, "language": lang, "source": source, "module": module}
+            "updated": updated, "language": lang, "source": source, "module": module, "profile": profile, "gpc": gpc}
 
 
 def cookie_header(d, now_ms, cfg):
@@ -163,7 +170,8 @@ def cookie_header(d, now_ms, cfg):
     if max_age <= 0:
         raise Invalid("decision expired")
     value = json.dumps({"s": 1, "r": d["revision"], "id": d["consent_id"], "t0": d["created"], "t": d["updated"],
-                        "c": {k: 1 if v else 0 for k, v in d["categories"].items()}, "src": d["source"], "k": now_ms},
+                        "c": {k: 1 if v else 0 for k, v in d["categories"].items()}, "src": d["source"], "k": now_ms,
+                        **({"p": d["profile"]} if d.get("profile") else {})},
                        separators=(",", ":"))
     parts = [f"{cfg.cookie_name}={urllib.parse.quote(value, safe='-_.!~*()')}", f"Max-Age={max_age}",
              f"Path={cfg.cookie_path}", "SameSite=Lax"]
@@ -210,6 +218,8 @@ SCHEMA_SQL = [
         language text,
         source text,
         module text)""",
+    "ALTER TABLE consent_record ADD COLUMN IF NOT EXISTS profile text",
+    "ALTER TABLE consent_record ADD COLUMN IF NOT EXISTS gpc boolean",
     "CREATE INDEX IF NOT EXISTS consent_record_consent_id_idx ON consent_record (consent_id)",
     "CREATE INDEX IF NOT EXISTS consent_record_decided_at_idx ON consent_record (decided_at)",
     "COMMENT ON TABLE consent_record IS 'DX Cookie Consent: proof of consent (GDPR art. 7.1); no personal data beyond "
@@ -284,11 +294,11 @@ class PostgresStore:
         with self.lock:
             self._run_locked(
                 "INSERT INTO consent_record (consent_id, policy_revision, categories, action, client_decided_at, "
-                "ip_prefix, ua_family, language, source, module) VALUES (CAST(:cid AS uuid), :rev, CAST(:cats AS jsonb), "
-                ":action, to_timestamp(:upd / 1000.0), CAST(:ip AS cidr), :ua, :lang, :src, :mod)",
+                "ip_prefix, ua_family, language, source, module, profile, gpc) VALUES (CAST(:cid AS uuid), :rev, "
+                "CAST(:cats AS jsonb), :action, to_timestamp(:upd / 1000.0), CAST(:ip AS cidr), :ua, :lang, :src, :mod, :prof, :gpc)",
                 cid=row["consent_id"], rev=row["revision"], cats=json.dumps(row["categories"]), action=row["action"],
                 upd=row["updated"], ip=row["ip_prefix"], ua=row["ua_family"], lang=row["language"], src=row["source"],
-                mod=row["module"])
+                mod=row["module"], prof=row.get("profile"), gpc=bool(row.get("gpc")))
 
     def purge(self, days):
         with self.lock:
@@ -338,6 +348,9 @@ def make_handler(cfg, store, limiter):
                     return self._send(200, {"ok": True})
                 except Exception:
                     return self._send(503, {"ok": False})
+            if self.path.split("?")[0] == cfg.path + "/country" and cfg.country_header:
+                c = (self.headers.get(cfg.country_header) or "").strip().upper()[:2]
+                return self._send(200, {"country": c if re.match(r"^[A-Z]{2}$", c) and c not in ("XX", "T1") else None})
             return self._send(405 if self.path.split("?")[0] == cfg.path else 404, {"error": "not found"})
 
         def do_POST(self):
@@ -370,13 +383,16 @@ def make_handler(cfg, store, limiter):
             stored = None
             if d["action"] != "refresh":  # a refresh only re-issues the cookie; the decision was stored already
                 row = dict(d, ip_prefix=truncate_ip(ip), ua_family=ua_family(self.headers.get("User-Agent")))
+                if (self.headers.get("Sec-GPC") or "").strip() == "1":
+                    row["gpc"] = True
                 try:
                     store.insert(row)
                     stored = True
                 except Exception as e:  # the visitor's choice is honoured anyway (cookie); the error is logged
                     stored = False
                     log.error("store failed: %s", type(e).__name__)
-                log.info("consent action=%s revision=%s ua=%s stored=%s", d["action"], d["revision"], row["ua_family"], stored)
+                log.info("consent action=%s revision=%s profile=%s ua=%s stored=%s", d["action"], d["revision"], d.get("profile"),
+                         row["ua_family"], stored)
             expires = datetime.fromtimestamp((d["updated"] + cfg.max_age_days * DAY_MS) / 1000, timezone.utc)
             return self._send(200, {"ok": True, "consentId": d["consent_id"], "stored": stored, "cookieMaxAge": max_age,
                                     "reaskAfter": expires.isoformat().replace("+00:00", "Z")},

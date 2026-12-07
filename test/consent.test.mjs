@@ -459,3 +459,122 @@ test('Consent Mode basic: no Google tag before consent', async () => {
   assert.deepEqual(external, []);
   await context.close();
 });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Jurisdiction profiles (0.4.0)
+// ---------------------------------------------------------------------------------------------------------------------
+const jur = (page) => page.evaluate(() => DXCookieConsent.getJurisdiction());
+
+for (const prof of ['eu-gdpr', 'uk', 'ksa-pdpl', 'uae', 'brazil-lgpd']) {
+  test(`profile ${prof}: opt-in, nothing loads before consent, reject button present`, async () => {
+    const { context, page, external } = await open(`?profile=${prof}`);
+    await page.waitForSelector('.dxcc-banner:not([hidden])');
+    assert.equal((await jur(page)).profile, prof);
+    assert.equal((await jur(page)).model, 'opt-in');
+    await page.waitForTimeout(200);
+    assert.deepEqual(await demo(page), {});
+    assert.deepEqual(external, []);
+    assert.equal(await page.locator('.dxcc-banner [data-dxcc-action=reject]').count(), 1);
+    assert.equal(await page.locator('.dxcc-banner [data-dxcc-action=do-not-sell]').count(), 0);
+    const transfer = await page.locator('.dxcc-banner .dxcc-transfer').count();
+    assert.equal(transfer, ['ksa-pdpl', 'uae'].includes(prof) ? 1 : 0, 'international transfer notice');
+    await context.close();
+  });
+}
+
+test('profile ksa-pdpl in Arabic and English: transfer notice translated, language independent of profile', async () => {
+  for (const lang of ['ar', 'en']) {
+    const { context, page } = await open(`?profile=ksa-pdpl&lang=${lang}`);
+    await page.waitForSelector('.dxcc-banner:not([hidden])');
+    const tx = await page.textContent('.dxcc-banner .dxcc-transfer');
+    assert.match(tx, lang === 'ar' ? /خارج بلدك/ : /outside your country/);
+    await context.close();
+  }
+  const { context, page } = await open('?profile=eu-gdpr&lang=ar');
+  await page.waitForSelector('.dxcc-banner:not([hidden])');
+  assert.equal((await jur(page)).profile, 'eu-gdpr', 'Arabic text does not mean KSA');
+  assert.equal(await page.locator('.dxcc-banner .dxcc-transfer').count(), 0);
+  await context.close();
+});
+
+test('profile brazil-lgpd: Portuguese texts', async () => {
+  const { context, page } = await open('?profile=brazil-lgpd&lang=pt');
+  await page.waitForSelector('.dxcc-banner:not([hidden])');
+  assert.equal(await page.textContent('.dxcc-banner [data-dxcc-action=reject]'), 'Recusar todos');
+  assert.equal(await page.textContent('.dxcc-banner [data-dxcc-action=accept]'), 'Aceitar todos');
+  await context.close();
+});
+
+test('profile us-opt-out: analytics on by default, Do Not Sell stops it and deletes its cookies', async () => {
+  const { context, page } = await open('?profile=us-opt-out&lang=en');
+  await page.waitForSelector('.dxcc-banner:not([hidden])');
+  await page.waitForFunction(() => window.__dxccDemo && window.__dxccDemo.ga4 && window.__dxccDemo.analyticsScript);
+  assert.equal(await page.textContent('.dxcc-banner [data-dxcc-action=do-not-sell]'), 'Do Not Sell or Share My Personal Information');
+  assert.equal(await page.textContent('.dxcc-fab span'), 'Your Privacy Choices');
+  assert.equal((await gcm(page))[0][1].analytics_storage, 'granted', 'Consent Mode default granted in opt-out');
+  assert.equal((await page.evaluate(() => DXCookieConsent.getConsent())).implicit, true);
+  assert.equal(await consentCookie(context), undefined, 'the default is not a decision: nothing stored');
+  await context.addCookies([{ name: '_ga', value: 'GA1.1.1.1', url: base }]);
+  const nav = page.waitForNavigation();
+  await page.click('.dxcc-banner [data-dxcc-action=do-not-sell]');
+  await nav;
+  await page.waitForSelector('.dxcc-root', { state: 'attached' });
+  await page.waitForTimeout(300);
+  assert.equal((await demo(page)).ga4, undefined, 'analytics not loaded after opting out');
+  assert.ok(!(await context.cookies()).some((c) => c.name === '_ga'));
+  const v = JSON.parse(decodeURIComponent((await consentCookie(context)).value));
+  assert.equal(v.c.analytics, 0);
+  assert.equal(v.p, 'us-opt-out', 'the record stores the profile');
+  assert.equal(await page.locator('.dxcc-banner').isHidden(), true);
+  await context.close();
+});
+
+test('profile us-opt-out with Global Privacy Control: sale/sharing off from the start, notice shown', async () => {
+  const { context, page } = await open('?profile=us-opt-out&lang=en&gpc=1');
+  await page.waitForSelector('.dxcc-banner:not([hidden])');
+  await page.waitForTimeout(300);
+  assert.equal((await jur(page)).gpc, true);
+  assert.equal((await demo(page)).ga4, undefined);
+  assert.equal((await gcm(page))[0][1].analytics_storage, 'denied');
+  assert.match(await page.textContent('.dxcc-banner .dxcc-gpc'), /Global Privacy Control/);
+  await context.close();
+});
+
+test('profile auto: country from the page selects the profile, unknown falls back to eu-gdpr', async () => {
+  for (const [c, expected] of [['US', 'us-opt-out'], ['SA', 'ksa-pdpl'], ['GB', 'uk'], ['ES', 'eu-gdpr'], ['BR', 'brazil-lgpd'], ['AE', 'uae'], ['JP', 'eu-gdpr']]) {
+    const { context, page } = await open(`?profile=auto&country=${c}`);
+    await page.waitForSelector('.dxcc-root', { state: 'attached' });
+    assert.equal((await jur(page)).profile, expected, c);
+    await context.close();
+  }
+  const { context, page } = await open('?profile=auto');
+  await page.waitForSelector('.dxcc-root', { state: 'attached' });
+  assert.equal((await jur(page)).profile, 'eu-gdpr', 'no country -> strictest');
+  await context.close();
+});
+
+test('custom and notice-only profiles; Consent Mode region defaults', async () => {
+  const init = new Function(`window.DXCookieConsentConfig = ${JSON.stringify({ jurisdiction: 'custom', profiles: { custom: { model: 'notice' } }, googleConsentMode: { regions: [{ region: ['US-CA'], profile: 'us-opt-out' }] } })};`);
+  const { context, page } = await open('', { init });
+  await page.waitForSelector('.dxcc-banner:not([hidden])');
+  assert.equal((await jur(page)).model, 'notice');
+  assert.equal(await page.locator('.dxcc-banner [data-dxcc-action=reject]').count(), 0);
+  const g = await gcm(page);
+  assert.deepEqual(g[0][1].region, ['US-CA']);
+  assert.equal(g[0][1].analytics_storage, 'granted');
+  await context.close();
+  const r = await open('?profile=notice-only');
+  await r.page.waitForSelector('.dxcc-banner [data-dxcc-action=ok]');
+  await r.context.close();
+});
+
+test('consent record (consentEndpoint) carries the profile and is stored by the service', async () => {
+  const { context, page } = await open('?profile=uk', withEndpoint());
+  const posted = page.waitForRequest((r) => r.url().endsWith('/consent') && r.method() === 'POST');
+  const answered = page.waitForResponse((r) => r.url().endsWith('/consent'));
+  await page.click('.dxcc-banner [data-dxcc-action=reject]');
+  assert.equal(JSON.parse((await posted).postData()).profile, 'uk');
+  assert.equal((await answered).status(), 200);
+  await page.waitForFunction(() => /%22p%22%3A%22uk%22|"p":"uk"/.test(document.cookie));
+  await context.close();
+});

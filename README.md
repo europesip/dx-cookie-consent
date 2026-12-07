@@ -9,7 +9,7 @@ consentimiento** opcional que emite la cookie desde el servidor (Safari) y guard
 Cubre de serie los requisitos españoles y europeos (LSSI art. 22.2, RGPD y la «Guía sobre el uso de las cookies» de la
 AEPD, actualizada en 2023 y aplicable desde enero de 2024).
 
-> Estado: **0.3.0**, en producción en [www.europesip.com](https://www.europesip.com) desde el 7 de diciembre de 2026
+> Estado: **0.4.0**, en producción en [www.europesip.com](https://www.europesip.com) desde el 7 de diciembre de 2026
 > (ES, EN y AR). Este documento no es asesoramiento jurídico: la política de cookies y la lista de cookies de cada
 > portal las revisa su responsable.
 
@@ -42,7 +42,11 @@ AEPD, actualizada en 2023 y aplicable desde enero de 2024).
   [ESPECIFICACION 2.2.1](docs/ESPECIFICACION.md#221-modo-avanzado-y-modo-básico)).
 - **Integraciones declarativas**: GA4, GTM, Matomo, Microsoft Clarity, Meta Pixel y LinkedIn Insight con solo poner su
   ID en la configuración. Vídeos de YouTube y Vimeo con aviso y «cargar solo este vídeo» (`youtube-nocookie.com`).
-- **Multiidioma**: ES, EN y AR (de derecha a izquierda) incluidos; cualquier otro idioma se añade en la configuración.
+- **Perfiles por jurisdicción** (`jurisdiction`): UE (RGPD, por defecto), Reino Unido, EE. UU. (opt-out con «Do Not
+  Sell or Share» y Global Privacy Control), Arabia Saudí, Emiratos, Brasil, solo aviso o propio; manual o automático
+  por el país que indique el servidor (con el más estricto si no se sabe). El idioma es independiente de la
+  jurisdicción. Tabla, fuentes y cabeceras de país en [docs/PERFILES.md](docs/PERFILES.md) (no es asesoramiento jurídico).
+- **Multiidioma**: ES, EN, AR (de derecha a izquierda) y PT incluidos; cualquier otro idioma se añade en la configuración.
   El idioma sale de `[Plugin:Locale]` de WCM, de `<html lang>` o de la URL.
 - **Tabla de cookies de la política** generada desde la misma configuración (`<div data-dxcc-cookie-table>`): el banner
   y la política no se contradicen nunca.
@@ -67,7 +71,7 @@ La demo no hace seguimiento real: el ID de GA4 es ficticio y los «scripts de te
 
 ```bash
 npm install && npx playwright install chromium   # una vez
-npm test     # servicio (python3 -m unittest, 14 pruebas) + navegador (node --test, 22 pruebas)
+npm test     # servicio (python3 -m unittest, 16 pruebas) + navegador (node --test, 34 pruebas)
 ```
 
 Con Playwright instalado en otra ruta: `PLAYWRIGHT=/ruta/node_modules/playwright/index.mjs npm test`. Las pruebas del

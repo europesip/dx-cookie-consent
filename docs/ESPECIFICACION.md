@@ -1,6 +1,6 @@
 # DX Cookie Consent, by EUROPESIP: especificación
 
-Versión de la especificación: 0.3 (módulo y servicio de consentimiento 0.3.0). Prefijo de código, cookies, clases y eventos: `dxcc`.
+Versión de la especificación: 0.4 (módulo y servicio de consentimiento 0.4.0). Prefijo de código, cookies, clases y eventos: `dxcc`.
 
 ## 1. Carga
 
@@ -34,8 +34,15 @@ Arranque:
 | `language` | string | `null` | Idioma forzado (en DX: `"[Plugin:Locale]"`). Si es `null` o desconocido: `<html lang>`, después el primer segmento de dos letras de la URL, después `defaultLanguage` |
 | `defaultLanguage` | string | `"es"` | Idioma de reserva |
 | `policyUrl` | string o `{idioma: url}` | `"/politica-de-cookies"` | Enlace a la política de cookies |
+| `jurisdiction` | string | `"eu-gdpr"` | Perfil legal: `eu-gdpr`, `uk`, `us-opt-out`, `ksa-pdpl`, `uae`, `brazil-lgpd`, `notice-only`, uno de `profiles`, o `"auto"` (por país). Ver [PERFILES.md](PERFILES.md) |
+| `country` | string | `null` | País ISO 3166-1 para `auto`; si no, `<meta name="dxcc-country">`, `<html data-dxcc-country>` o `countryEndpoint` |
+| `countryProfiles` | objeto | `{}` | Cambios al mapa país → perfil |
+| `fallbackProfile` | string | `"eu-gdpr"` | Perfil con país desconocido |
+| `profiles` | objeto | `{}` | Perfiles propios: `model` (`opt-in`, `opt-out`, `notice`), `reject`, `doNotSell`, `gpc`, `saleCategories`, `transferNotice`, `reaskDays`, `proofRetentionDays` |
+| `countryEndpoint` | string | `null` | URL que devuelve `{"country":"US"}` (servicio: `GET /consent/country`) |
+| `googleConsentMode.regions` | lista | `[]` | `[{"region":["US"],"profile":"us-opt-out"}]`: valores por defecto por región |
 | `revision` | number | `1` | Versión de la política; al cambiarla se vuelve a preguntar a todos |
-| `maxAgeDays` | number | `730` | Días tras la última decisión para volver a preguntar (la AEPD recomienda 24 meses como máximo; avisa en consola si se supera) |
+| `maxAgeDays` | number | `730` (o el del perfil) | Días tras la última decisión para volver a preguntar (la AEPD recomienda 24 meses como máximo; avisa en consola si se supera) |
 | `cookie.name` | string | `"dxcc_consent"` | Nombre de la cookie de consentimiento |
 | `cookie.domain` | string | `null` | Dominio (p. ej. `".ejemplo.com"` para compartir entre subdominios) |
 | `cookie.path` | string | `"/"` | |
