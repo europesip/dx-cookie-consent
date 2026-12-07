@@ -1,5 +1,5 @@
 {
-  "revision": 2,
+  "revision": 3,
   "maxAgeDays": 730,
   "consentEndpoint": "/consent",
   "policyUrl": {
@@ -10,6 +10,9 @@
   "ui": {
     "floatingButton": true,
     "floatingPosition": "left"
+  },
+  "googleConsentMode": {
+    "mode": "advanced"
   },
   "integrations": {
     "gtm": {
@@ -103,19 +106,19 @@
   },
   "texts": {
     "es": {
-      "bannerText": "Usamos cookies técnicas necesarias para que el sitio funcione. Si nos das tu consentimiento, usaremos también cookies analíticas de Google Analytics para medir de forma agregada cómo se usa el sitio y mejorarlo. Puedes aceptarlas, rechazarlas o configurarlas, y cambiar de opinión cuando quieras con el botón «Configurar cookies». Más información en la {policy}.",
+      "bannerText": "Usamos cookies técnicas necesarias para que el sitio funcione. Si nos das tu consentimiento, usaremos también cookies analíticas de Google Analytics para medir de forma agregada cómo se usa el sitio y mejorarlo. Sin tu consentimiento, Google Analytics solo envía mediciones anónimas sin cookies. Puedes aceptarlas, rechazarlas o configurarlas, y cambiar de opinión cuando quieras con el botón «Configurar cookies». Más información en la {policy}.",
       "prefsIntro": "Elige qué cookies permites. Las técnicas son necesarias y no se pueden desactivar. Puedes cambiar tu elección o retirar el consentimiento en cualquier momento con el botón «Configurar cookies».",
       "floatingLabel": "Configurar cookies",
       "floatingAria": "Configurar cookies"
     },
     "en": {
-      "bannerText": "We use technical cookies that are necessary for the site to work. With your consent we will also use Google Analytics cookies to measure in aggregate how the site is used and improve it. You can accept, reject or configure them, and change your mind at any time with the «Cookie settings» button. Find out more in our {policy}.",
+      "bannerText": "We use technical cookies that are necessary for the site to work. With your consent we will also use Google Analytics cookies to measure in aggregate how the site is used and improve it. Without your consent, Google Analytics only sends anonymous cookieless measurements. You can accept, reject or configure them, and change your mind at any time with the «Cookie settings» button. Find out more in our {policy}.",
       "prefsIntro": "Choose which cookies you allow. Technical cookies are necessary and cannot be switched off. You can change your choice or withdraw your consent at any time with the «Cookie settings» button.",
       "floatingLabel": "Cookie settings",
       "floatingAria": "Cookie settings"
     },
     "ar": {
-      "bannerText": "نستخدم ملفات تعريف الارتباط التقنية الضرورية لعمل الموقع. وبموافقتك سنستخدم أيضًا ملفات تعريف الارتباط التحليلية من Google Analytics لقياس استخدام الموقع بشكل إجمالي وتحسينه. يمكنك قبولها أو رفضها أو ضبطها، وتغيير رأيك في أي وقت من زر «إعدادات ملفات تعريف الارتباط». لمزيد من المعلومات راجع {policy}.",
+      "bannerText": "نستخدم ملفات تعريف الارتباط التقنية الضرورية لعمل الموقع. وبموافقتك سنستخدم أيضًا ملفات تعريف الارتباط التحليلية من Google Analytics لقياس استخدام الموقع بشكل إجمالي وتحسينه. وبدون موافقتك، لا يرسل Google Analytics سوى قياسات مجهولة بدون ملفات تعريف الارتباط. يمكنك قبولها أو رفضها أو ضبطها، وتغيير رأيك في أي وقت من زر «إعدادات ملفات تعريف الارتباط». لمزيد من المعلومات راجع {policy}.",
       "prefsIntro": "اختر ملفات تعريف الارتباط التي تسمح بها. ملفات تعريف الارتباط التقنية ضرورية ولا يمكن تعطيلها. يمكنك تغيير اختيارك أو سحب موافقتك في أي وقت من زر «إعدادات ملفات تعريف الارتباط».",
       "floatingLabel": "إعدادات ملفات تعريف الارتباط",
       "floatingAria": "إعدادات ملفات تعريف الارتباط"

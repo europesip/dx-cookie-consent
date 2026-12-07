@@ -9,7 +9,7 @@ consentimiento** opcional que emite la cookie desde el servidor (Safari) y guard
 Cubre de serie los requisitos españoles y europeos (LSSI art. 22.2, RGPD y la «Guía sobre el uso de las cookies» de la
 AEPD, actualizada en 2023 y aplicable desde enero de 2024).
 
-> Estado: **0.2.0**, en producción en [www.europesip.com](https://www.europesip.com) desde el 7 de diciembre de 2026
+> Estado: **0.3.0**, en producción en [www.europesip.com](https://www.europesip.com) desde el 7 de diciembre de 2026
 > (ES, EN y AR). Este documento no es asesoramiento jurídico: la política de cookies y la lista de cookies de cada
 > portal las revisa su responsable.
 
@@ -33,8 +33,13 @@ AEPD, actualizada en 2023 y aplicable desde enero de 2024).
   PostgreSQL: identificador anónimo, revisión, categorías, fecha, IP truncada (/24 o /48), familia del navegador e
   idioma, con borrado automático a los 3 años. Límite de peticiones, validación estricta y nada más que eso. Si no
   está, el módulo funciona igual.
-- **Google Consent Mode v2**: todo `denied` por defecto en el `<head>`, `update` al decidir, evento
-  `dxcc_consent_update` en el `dataLayer` para Google Tag Manager.
+- **Google Consent Mode v2**: todo `denied` por defecto, `update` al decidir, evento `dxcc_consent_update` en el
+  `dataLayer` para Google Tag Manager. Modo **avanzado por defecto** (GTM/GA4 se cargan antes de decidir y envían pings
+  sin cookies; ninguna cookie de Google antes de aceptar) o **básico** (`googleConsentMode.mode: "basic"`: nada de
+  Google hasta aceptar). **Nota legal:** el CEPD (Directrices 2/2023 sobre el art. 5.3 ePrivacy) y la AEPD consideran
+  que las peticiones que transmiten información del dispositivo, aunque no usen cookies, requieren consentimiento; el
+  modo avanzado tiene riesgo legal y lo decide el responsable del sitio (ver
+  [ESPECIFICACION 2.2.1](docs/ESPECIFICACION.md#221-modo-avanzado-y-modo-básico)).
 - **Integraciones declarativas**: GA4, GTM, Matomo, Microsoft Clarity, Meta Pixel y LinkedIn Insight con solo poner su
   ID en la configuración. Vídeos de YouTube y Vimeo con aviso y «cargar solo este vídeo» (`youtube-nocookie.com`).
 - **Multiidioma**: ES, EN y AR (de derecha a izquierda) incluidos; cualquier otro idioma se añade en la configuración.
@@ -62,7 +67,7 @@ La demo no hace seguimiento real: el ID de GA4 es ficticio y los «scripts de te
 
 ```bash
 npm install && npx playwright install chromium   # una vez
-npm test     # servicio (python3 -m unittest, 14 pruebas) + navegador (node --test, 19 pruebas)
+npm test     # servicio (python3 -m unittest, 14 pruebas) + navegador (node --test, 22 pruebas)
 ```
 
 Con Playwright instalado en otra ruta: `PLAYWRIGHT=/ruta/node_modules/playwright/index.mjs npm test`. Las pruebas del

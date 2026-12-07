@@ -15,6 +15,7 @@
       if (lang === 'ar') document.documentElement.dir = 'rtl';
       var c = window.DXCookieConsentConfig = window.DXCookieConsentConfig || {};
       c.adapter = Object.assign({}, c.adapter, { name: q.get('cmp') || 'builtin' });
+      if (q.get('gcm')) c.googleConsentMode = Object.assign({}, c.googleConsentMode, { mode: q.get('gcm') });
     })();
   </script>
 

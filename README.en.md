@@ -9,7 +9,7 @@ from the server (Safari) and keeps the proof of consent.
 It covers the Spanish and European requirements out of the box (LSSI art. 22.2, GDPR and the cookie guidelines of the
 Spanish Data Protection Agency, AEPD, updated in 2023 and applicable since January 2024).
 
-> Status: **0.2.0**, in production on [www.europesip.com](https://www.europesip.com) since 7 December 2026 (ES, EN
+> Status: **0.3.0**, in production on [www.europesip.com](https://www.europesip.com) since 7 December 2026 (ES, EN
 > and AR). This is not legal advice: each portal's controller reviews its cookie policy, cookie list and texts.
 
 ## What it does
@@ -33,7 +33,11 @@ Spanish Data Protection Agency, AEPD, updated in 2023 and applicable since Janua
   anonymous id, revision, categories, timestamp, truncated IP (/24 or /48), browser family and language, purged after
   3 years. Rate limiting, strict validation, nothing else. Without it the module works the same.
 - **Google Consent Mode v2**: everything `denied` by default, `update` on each decision, `dxcc_consent_update` event in
-  the `dataLayer` for Google Tag Manager.
+  the `dataLayer` for Google Tag Manager. **Advanced mode by default** (GTM/GA4 load before the decision and send
+  cookieless pings; no Google cookie before acceptance) or **basic** (`googleConsentMode.mode: "basic"`: nothing from
+  Google until acceptance). **Legal note:** the EDPB (Guidelines 2/2023 on the technical scope of Art. 5(3) ePrivacy)
+  and the Spanish AEPD consider requests that transmit device information to be within scope even without cookies;
+  advanced mode carries legal risk and the site owner decides (basic is the cautious choice).
 - **Declarative integrations**: GA4, GTM, Matomo, Microsoft Clarity, Meta Pixel and LinkedIn Insight from their ID in
   the configuration. YouTube and Vimeo videos with a notice and «load this video only» (`youtube-nocookie.com`).
 - **Multilingual**: ES, EN and AR (right to left) included; any other language is added in the configuration.
@@ -53,7 +57,7 @@ python3 -m http.server 8080       # or: npm run demo
 
 ```bash
 npm install && npx playwright install chromium   # once
-npm test     # service (python3 -m unittest, 14 tests) + browser (node --test, 19 tests)
+npm test     # service (python3 -m unittest, 14 tests) + browser (node --test, 22 tests)
 ```
 
 With Playwright installed elsewhere: `PLAYWRIGHT=/path/node_modules/playwright/index.mjs npm test`.

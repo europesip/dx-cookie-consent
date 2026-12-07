@@ -1,6 +1,6 @@
 # DX Cookie Consent, by EUROPESIP: especificación
 
-Versión de la especificación: 0.2 (módulo y servicio de consentimiento 0.2.0). Prefijo de código, cookies, clases y eventos: `dxcc`.
+Versión de la especificación: 0.3 (módulo y servicio de consentimiento 0.3.0). Prefijo de código, cookies, clases y eventos: `dxcc`.
 
 ## 1. Carga
 
@@ -47,6 +47,7 @@ Arranque:
 | `ui.autoFocus` | boolean | `true` | Mueve el foco al banner cuando aparece |
 | `ui.theme` | `"light"`, `"dark"`, `"auto"` | `"light"` | Juego de colores |
 | `googleConsentMode.enabled` | boolean | `true` | Consent Mode v2 |
+| `googleConsentMode.mode` | `"advanced"` o `"basic"` | `"advanced"` | **Avanzado**: las integraciones de Google (`gtm`, `ga4`) se cargan al abrir la página con todas las señales `denied` y envían pings sin cookies hasta la decisión. **Básico**: nada de Google hasta aceptar. Ver 2.2.1 (riesgo legal) |
 | `googleConsentMode.waitForUpdate` | number | `500` | `wait_for_update` en ms |
 | `googleConsentMode.adsDataRedaction` | boolean | `true` | `ads_data_redaction` |
 | `googleConsentMode.urlPassthrough` | boolean | `false` | `url_passthrough` |
@@ -92,6 +93,25 @@ Mapeo por defecto (una señal es `granted` si todas sus categorías están acept
 
 En cada decisión se envía también `{"event": "dxcc_consent_update", "dxcc_categories": {...}}` al `dataLayer`, para
 usarlo como activador en GTM.
+
+#### 2.2.1 Modo avanzado y modo básico
+
+| | Avanzado (por defecto) | Básico |
+|---|---|---|
+| Antes de decidir | `consent default` con `analytics_storage`, `ad_storage`, `ad_user_data`, `ad_personalization` `denied` (`wait_for_update` 500 ms, sin `region`), y **GTM/GA4 se cargan**: Google recibe pings sin cookies (`gcs=G100`) con la IP y los datos del navegador, que usa para modelar visitas y conversiones agregadas | Ningún script ni petición de Google |
+| Aceptar | `consent update` `granted` para las categorías aceptadas: GA4 escribe `_ga` / `_ga_*` | `update` y se carga GTM/GA4 |
+| Rechazar | Sigue todo `denied`; GTM sigue funcionando sin cookies | Nada de Google |
+| Retirar | Se borran las cookies de la categoría (`_ga*`), se recarga y la página vuelve a `denied` | Se borran y se recarga sin Google |
+
+Solo `gtm` y `ga4` se adelantan (respetan Consent Mode); Matomo, Clarity, Meta Pixel, LinkedIn y los scripts
+declarativos (`data-category`) esperan siempre al consentimiento. En ningún modo se escriben cookies de Google antes de
+aceptar.
+
+> **Nota legal.** En España y la UE, el CEPD (Directrices 2/2023 sobre el alcance técnico del art. 5.3 de la Directiva
+> ePrivacy) y la AEPD consideran que los píxeles y las peticiones de seguimiento que transmiten información del
+> dispositivo (IP, agente de usuario, identificadores) entran en el ámbito del consentimiento aunque no usen cookies.
+> El modo avanzado conlleva por tanto un **riesgo legal**: lo decide el responsable del sitio, que debe informarlo en
+> su política de cookies. El modo básico es la opción prudente.
 
 ### 2.3 Integraciones
 

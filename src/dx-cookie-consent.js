@@ -1,5 +1,5 @@
 /*!
- * DX Cookie Consent, by EUROPESIP - v0.2.0
+ * DX Cookie Consent, by EUROPESIP - v0.3.0
  * Cookie consent module for HCL DX (DX Compose / DX Core) portals.
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 EuropeSIP Communications, S.L.
@@ -9,7 +9,7 @@
 
   if (w.DXCookieConsent && w.DXCookieConsent.__loaded) return; // rendered twice by WCM (head + foot): keep the first
 
-  var VERSION = '0.2.0';
+  var VERSION = '0.3.0';
   var SCHEMA = 1;
   var DAY = 864e5;
   var BROWSER_COOKIE_CAP_DAYS = 400; // Chrome caps cookie lifetime at 400 days
@@ -125,6 +125,11 @@
     ui: { floatingButton: true, floatingPosition: 'left', autoFocus: true, theme: 'light' },
     googleConsentMode: {
       enabled: true,
+      // 'advanced': Google tags (gtm, ga4 integrations) load before the decision with every signal denied and send
+      // cookieless pings; 'basic': nothing from Google until the analytics/marketing categories are accepted.
+      // Legal note: the EDPB (Guidelines 2/2023 on Art. 5(3) ePrivacy) and the AEPD consider such requests in scope;
+      // the site owner decides (see docs).
+      mode: 'advanced',
       waitForUpdate: 500,
       adsDataRedaction: true,
       urlPassthrough: false,
@@ -425,12 +430,16 @@
     return list.filter(Boolean).every(function (c) { return isReadOnly(c) || (cats && cats[c]); });
   }
 
+  var GOOGLE_TAGS = ['gtm', 'ga4'];   // tags that honour Consent Mode and may run cookieless in advanced mode
+  function advancedMode() { var g = cfg.googleConsentMode || {}; return !!g.enabled && g.mode !== 'basic'; }
+
   function runIntegrations(cats) {
     var conf = cfg.integrations || {};
     Object.keys(conf).forEach(function (name) {
       var o = conf[name], def = INTEGRATIONS[name];
       if (!o || o.enabled === false || !def || loaded[name]) return;
-      if (!allowed(cats, o.category || def.category)) return;
+      var cookieless = advancedMode() && GOOGLE_TAGS.indexOf(name) !== -1;
+      if (!cookieless && !allowed(cats, o.category || def.category)) return;
       loaded[name] = true;
       def.load(o, cats).catch(function (e) { if (w.console) console.warn(e.message); });
     });
@@ -966,9 +975,12 @@
   function boot() {
     configure();
     gcmDefault();
-    if (cfg.adapter && cfg.adapter.name && cfg.adapter.name !== 'builtin') return; // the CMP owns the stored record
-    var s = loadStored();
-    if (s) { state = null; apply(s.categories, { initial: true, persist: false, id: s.id, created: s.created, updated: s.updated, source: s.source, issued: s.issued }); }
+    if (!cfg.adapter || !cfg.adapter.name || cfg.adapter.name === 'builtin') { // with a CMP, the CMP owns the record
+      var s = loadStored();
+      if (s) { state = null; apply(s.categories, { initial: true, persist: false, id: s.id, created: s.created, updated: s.updated, source: s.source, issued: s.issued }); }
+    }
+    // Consent Mode advanced: Google tags start now, after the default (denied) and any stored update
+    if (advancedMode()) runIntegrations(state ? state.categories : null);
   }
 
   w.DXCookieConsent = api;

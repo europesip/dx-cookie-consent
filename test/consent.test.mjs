@@ -59,7 +59,9 @@ after(async () => { await browser?.close(); server?.close(); service?.kill(); })
 
 // A fresh context per test; every request outside the local server is blocked and recorded,
 // except the pinned CDN when a test needs a third-party CMP.
-async function open(query = '', { allowCdn = false, init } = {}) {
+// Existing tests use Consent Mode basic (nothing from Google before consent); gcm: 'advanced' or null (product default)
+async function open(query = '', { allowCdn = false, init, gcm = 'basic' } = {}) {
+  if (gcm) query += (query ? '&' : '?') + 'gcm=' + gcm;
   const context = await browser.newContext();
   const external = [];
   await context.route('**/*', (route) => {
@@ -233,7 +235,7 @@ test('the banner comes back when the decision is older than maxAgeDays or the re
   const ctx1 = await browser.newContext();
   await ctx1.addCookies([{ name: 'dxcc_consent', value: encodeURIComponent(old), url: base }]);
   const p1 = await ctx1.newPage();
-  await p1.goto(`${base}/demo/index.html`);
+  await p1.goto(`${base}/demo/index.html?gcm=basic`);
   await p1.waitForSelector('.dxcc-banner:not([hidden])');
   assert.deepEqual(await demo(p1), {}, 'expired consent is not applied');
   await ctx1.close();
@@ -242,7 +244,7 @@ test('the banner comes back when the decision is older than maxAgeDays or the re
   const ctx2 = await browser.newContext();
   await ctx2.addCookies([{ name: 'dxcc_consent', value: encodeURIComponent(prevRev), url: base }]);
   const p2 = await ctx2.newPage();
-  await p2.goto(`${base}/demo/index.html`);
+  await p2.goto(`${base}/demo/index.html?gcm=basic`);
   await p2.waitForSelector('.dxcc-banner:not([hidden])');
   await ctx2.close();
 
@@ -250,7 +252,7 @@ test('the banner comes back when the decision is older than maxAgeDays or the re
   const ctx3 = await browser.newContext();
   await ctx3.addCookies([{ name: 'dxcc_consent', value: encodeURIComponent(fresh), url: base }]);
   const p3 = await ctx3.newPage();
-  await p3.goto(`${base}/demo/index.html`);
+  await p3.goto(`${base}/demo/index.html?gcm=basic`);
   await p3.waitForFunction(() => window.__dxccDemo && window.__dxccDemo.analyticsScript);
   assert.equal(await p3.locator('.dxcc-banner').isHidden(), true);
   // the stored decision is applied in the <head>: the first Consent Mode update comes right after the default
@@ -335,7 +337,7 @@ test('adapter: Klaro! drives the same core', { skip: !online && 'no Internet' },
 // ---------------------------------------------------------------------------------------------------------------------
 // Consent service (consentEndpoint): server-issued cookie (Safari ITP) and proof of consent
 // ---------------------------------------------------------------------------------------------------------------------
-const withEndpoint = (extra = {}) => ({ init: new Function(`window.DXCookieConsentConfig = ${JSON.stringify({ consentEndpoint: '/consent', ...extra })};`) });
+const withEndpoint = (extra = {}) => ({ gcm: 'basic', init: new Function(`window.DXCookieConsentConfig = ${JSON.stringify({ consentEndpoint: '/consent', ...extra })};`) });
 
 test('consent service: the decision is posted to consentEndpoint and the cookie is re-issued by the server', async () => {
   const { context, page } = await open('', withEndpoint());
@@ -398,5 +400,62 @@ test('a new decision removes cookies of refused categories left by an earlier ba
   await page.click('.dxcc-banner [data-dxcc-action=reject]');
   const names = (await context.cookies()).map((c) => c.name);
   assert.ok(!names.includes('_ga') && !names.includes('_ga_TEST123'), names.join(','));
+  await context.close();
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Google Consent Mode v2: advanced (default) and basic
+// ---------------------------------------------------------------------------------------------------------------------
+test('Consent Mode advanced is the default: Google tags load before consent, denied, without cookies', async () => {
+  const { context, page } = await open('', { gcm: null });
+  await page.waitForSelector('.dxcc-banner:not([hidden])');
+  assert.equal(await page.evaluate(() => DXCookieConsent.getConfig().googleConsentMode.mode), 'advanced');
+  await page.waitForFunction(() => window.__dxccDemo && window.__dxccDemo.ga4);
+  const d = await demo(page);
+  assert.equal(d.analyticsScript, undefined, 'declarative analytics scripts still wait for consent');
+  const g = await gcm(page);
+  assert.equal(g[0][0], 'default');
+  for (const k of ['analytics_storage', 'ad_storage', 'ad_user_data', 'ad_personalization']) assert.equal(g[0][1][k], 'denied');
+  assert.equal(g[0][1].wait_for_update, 500);
+  assert.equal(g[0][1].region, undefined, 'region-agnostic');
+  // the default is queued before the tag is configured
+  const order = await page.evaluate(() => (window.dataLayer || []).map((e) => (e && e[0]) || (e && e.event)));
+  assert.ok(order.indexOf('consent') < order.indexOf('config'), order.join(','));
+  assert.equal((await context.cookies()).length, 0, 'no cookies before a decision');
+  // accept -> update granted; reject keeps denied
+  await page.click('.dxcc-banner [data-dxcc-action=accept]');
+  assert.equal((await gcm(page)).at(-1)[1].analytics_storage, 'granted');
+  await context.close();
+  const r = await open('', { gcm: 'advanced' });
+  await r.page.click('.dxcc-banner [data-dxcc-action=reject]');
+  assert.equal((await gcm(r.page)).at(-1)[0], 'update');
+  assert.equal((await gcm(r.page)).at(-1)[1].analytics_storage, 'denied');
+  assert.deepEqual((await r.context.cookies()).map((c) => c.name), ['dxcc_consent']);
+  await r.context.close();
+});
+
+test('Consent Mode advanced: withdrawal deletes _ga cookies and the next page is denied again', async () => {
+  const { context, page } = await open('', { gcm: 'advanced' });
+  await page.click('.dxcc-banner [data-dxcc-action=accept]');
+  await context.addCookies([{ name: '_ga', value: 'GA1.1.1.1', url: base }, { name: '_ga_TEST123', value: 'x', url: base }]);
+  await page.click('.dxcc-fab');
+  await page.uncheck('input[data-dxcc-category=analytics]', { force: true });
+  const nav = page.waitForNavigation();
+  await page.click('.dxcc-modal [data-dxcc-action=save]');
+  await nav;
+  await page.waitForFunction(() => window.__dxccDemo && window.__dxccDemo.ga4);
+  const names = (await context.cookies()).map((c) => c.name);
+  assert.ok(!names.some((n) => n.startsWith('_ga')), names.join(','));
+  const g = await gcm(page);
+  assert.equal(g.at(-1)[1].analytics_storage, 'denied');
+  await context.close();
+});
+
+test('Consent Mode basic: no Google tag before consent', async () => {
+  const { context, page, external } = await open('', { gcm: 'basic' });
+  await page.waitForSelector('.dxcc-banner:not([hidden])');
+  await page.waitForTimeout(300);
+  assert.equal((await demo(page)).ga4, undefined);
+  assert.deepEqual(external, []);
   await context.close();
 });

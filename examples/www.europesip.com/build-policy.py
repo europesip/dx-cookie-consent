@@ -27,12 +27,23 @@ T = {
         how_h="Cómo gestionamos tu consentimiento",
         how=["En tu primera visita aparece un aviso con dos botones iguales, «Rechazar todas» y «Aceptar todas», y la "
              "opción «Configurar» para elegir por categorías. Seguir navegando no es aceptar.",
-             "Antes de que decidas no se carga ninguna herramienta de analítica ni se instala ninguna cookie que no sea "
-             "técnica. Google Tag Manager y Google Analytics solo se cargan si aceptas las cookies analíticas; las "
-             "señales del modo de consentimiento de Google (Consent Mode v2) están denegadas por defecto y no se usa "
-             "ninguna señal de publicidad.",
+             "Antes de que decidas no se instala ninguna cookie que no sea técnica. Usamos el modo de consentimiento de "
+             "Google (Consent Mode v2) en su modalidad «avanzada»: Google Tag Manager y Google Analytics se cargan al "
+             "abrir la página con todas las señales de consentimiento denegadas, de modo que no escriben ni leen "
+             "cookies y no se usa ninguna señal de publicidad. Sí envían mediciones anónimas sin cookies: lo "
+             "explicamos en el apartado «Medición sin cookies antes de tu decisión».",
              "Tu elección se guarda en la cookie dxcc_consent. Te volveremos a preguntar a los 24 meses de tu última "
              "decisión o antes si cambia esta política."],
+        cookieless_h="Medición sin cookies antes de tu decisión",
+        cookieless=["Mientras no aceptes las cookies analíticas, y también si las rechazas, Google Analytics envía a Google "
+                    "peticiones de medición anónimas y sin cookies (los «pings» del modo avanzado de Consent Mode): "
+                    "indican que se ha visto una página y que el consentimiento está denegado, sin ningún identificador "
+                    "de usuario ni cookie. Como son peticiones a servidores de Google, estos reciben tu dirección IP y "
+                    "datos técnicos del navegador (tipo y versión, idioma, tamaño de pantalla) y la página visitada.",
+                    "Google las usa para estimar de forma agregada visitas y conversiones (modelado); no se usan para "
+                    "crear perfiles ni para publicidad. Si aceptas las cookies analíticas, Google Analytics funciona con "
+                    "normalidad con las cookies _ga indicadas abajo. Si prefieres evitar también estas peticiones, puedes "
+                    "bloquearlas con la protección contra rastreo o un bloqueador de contenidos de tu navegador."],
         change_h="Cómo cambiar o retirar tu consentimiento",
         change=["Puedes cambiar tu elección o retirar el consentimiento cuando quieras, tan fácilmente como lo diste, con "
                 "el botón «Configurar cookies» que aparece en la esquina inferior de todas las páginas o con este botón:"],
@@ -69,7 +80,7 @@ T = {
         browser_h="Cookies y navegador",
         browser=["También puedes ver, bloquear o borrar las cookies desde la configuración de tu navegador:"],
         transfer_h="Transferencias internacionales",
-        transfer=["Si aceptas las cookies analíticas, Google puede tratar datos en Estados Unidos. Google LLC está adherida "
+        transfer=["Google puede tratar en Estados Unidos los datos de las mediciones sin cookies y, si aceptas las cookies analíticas, los de Google Analytics. Google LLC está adherida "
                   "al Marco de Privacidad de Datos UE-EE. UU. (Data Privacy Framework). Más información en "
                   "policies.google.com/privacy y en policies.google.com/technologies/partner-sites."],
         rights_h="Tus derechos",
@@ -94,11 +105,22 @@ T = {
         how_h="How we manage your consent",
         how=["On your first visit a notice shows two equal buttons, «Reject all» and «Accept all», and the «Configure» "
              "option to choose by category. Continuing to browse is not consent.",
-             "Before you decide, no analytics tool is loaded and no cookie other than technical ones is set. Google Tag "
-             "Manager and Google Analytics are only loaded if you accept analytics cookies; the signals of Google's "
-             "consent mode (Consent Mode v2) are denied by default and no advertising signal is used.",
+             "Before you decide, no cookie other than technical ones is set. We use Google's consent mode (Consent Mode "
+             "v2) in its «advanced» form: Google Tag Manager and Google Analytics load when the page opens with every "
+             "consent signal denied, so they neither write nor read cookies and no advertising signal is used. They do "
+             "send anonymous cookieless measurements, explained in «Cookieless measurement before your choice».",
              "Your choice is stored in the dxcc_consent cookie. We will ask you again 24 months after your last choice, "
              "or earlier if this policy changes."],
+        cookieless_h="Cookieless measurement before your choice",
+        cookieless=["While you have not accepted analytics cookies, and also if you reject them, Google Analytics sends "
+                    "Google anonymous, cookieless measurement requests (the «pings» of Consent Mode advanced): they "
+                    "report that a page was viewed and that consent is denied, with no user identifier and no cookie. "
+                    "Because they are requests to Google servers, Google receives your IP address, technical browser data "
+                    "(type and version, language, screen size) and the page visited.",
+                    "Google uses them to estimate visits and conversions in aggregate (modelling); they are not used for "
+                    "profiling or advertising. If you accept analytics cookies, Google Analytics works normally with the "
+                    "_ga cookies listed below. If you also want to avoid these requests, you can block them with your "
+                    "browser's tracking protection or a content blocker."],
         change_h="How to change or withdraw your consent",
         change=["You can change your choice or withdraw your consent at any time, as easily as you gave it, with the "
                 "«Cookie settings» button in the bottom corner of every page or with this button:"],
@@ -134,7 +156,7 @@ T = {
         browser_h="Cookies and your browser",
         browser=["You can also view, block or delete cookies in your browser settings:"],
         transfer_h="International transfers",
-        transfer=["If you accept analytics cookies, Google may process data in the United States. Google LLC is certified "
+        transfer=["Google may process in the United States the data of the cookieless measurements and, if you accept analytics cookies, the Google Analytics data. Google LLC is certified "
                   "under the EU-U.S. Data Privacy Framework. More information at policies.google.com/privacy and "
                   "policies.google.com/technologies/partner-sites."],
         rights_h="Your rights",
@@ -159,11 +181,22 @@ T = {
         how_h="كيف ندير موافقتك",
         how=["في زيارتك الأولى يظهر إشعار يتضمن زرّين متساويين، «رفض الكل» و«قبول الكل»، وخيار «الإعدادات» للاختيار "
              "حسب الفئة. الاستمرار في التصفح لا يُعدّ موافقة.",
-             "قبل أن تقرّر لا يُحمَّل أي أداة تحليلات ولا يُثبَّت أي ملف تعريف ارتباط غير تقني. لا يُحمَّل Google Tag "
-             "Manager وGoogle Analytics إلا إذا قبلت ملفات التحليلات؛ وإشارات وضع الموافقة من Google (Consent Mode "
-             "v2) مرفوضة افتراضيًا ولا تُستخدم أي إشارة إعلانية.",
+             "قبل أن تقرّر لا يُثبَّت أي ملف تعريف ارتباط غير تقني. نستخدم وضع الموافقة من Google (Consent Mode v2) "
+             "في صيغته «المتقدمة»: يُحمَّل Google Tag Manager وGoogle Analytics عند فتح الصفحة مع رفض جميع إشارات "
+             "الموافقة، فلا يكتبان ملفات تعريف الارتباط ولا يقرآنها ولا تُستخدم أي إشارة إعلانية. لكنهما يرسلان "
+             "قياسات مجهولة بدون ملفات تعريف الارتباط، كما نوضّح في قسم «القياس بدون ملفات تعريف الارتباط قبل قرارك».",
              "يُحفظ اختيارك في ملف تعريف الارتباط dxcc_consent. سنسألك مجددًا بعد 24 شهرًا من آخر اختيار لك، أو قبل "
              "ذلك إذا تغيّرت هذه السياسة."],
+        cookieless_h="القياس بدون ملفات تعريف الارتباط قبل قرارك",
+        cookieless=["ما دمت لم تقبل ملفات التحليلات، وكذلك إذا رفضتها، يرسل Google Analytics إلى Google طلبات قياس "
+                    "مجهولة وبدون ملفات تعريف الارتباط (إشارات الوضع المتقدم من Consent Mode): تفيد بأن صفحة قد عُرضت "
+                    "وأن الموافقة مرفوضة، دون أي معرّف للمستخدم أو ملف تعريف ارتباط. ولأنها طلبات إلى خوادم Google، "
+                    "تتلقى هذه الخوادم عنوان IP الخاص بك وبيانات تقنية عن المتصفح (النوع والإصدار واللغة وحجم الشاشة) "
+                    "والصفحة التي زرتها.",
+                    "تستخدمها Google لتقدير الزيارات والتحويلات بشكل إجمالي (النمذجة)؛ ولا تُستخدم لإنشاء ملفات تعريفية "
+                    "أو للإعلانات. إذا قبلت ملفات التحليلات، يعمل Google Analytics بشكل طبيعي مع ملفات _ga المذكورة "
+                    "أدناه. وإذا أردت تجنّب هذه الطلبات أيضًا، يمكنك حظرها بميزة الحماية من التتبع في متصفحك أو بأداة "
+                    "حظر المحتوى."],
         change_h="كيف تغيّر موافقتك أو تسحبها",
         change=["يمكنك تغيير اختيارك أو سحب موافقتك في أي وقت وبالسهولة نفسها التي منحتها بها، من زر «إعدادات ملفات "
                 "تعريف الارتباط» الموجود في الزاوية السفلية من كل الصفحات أو من هذا الزر:"],
@@ -197,7 +230,7 @@ T = {
         browser_h="ملفات تعريف الارتباط والمتصفح",
         browser=["يمكنك أيضًا عرض ملفات تعريف الارتباط أو حظرها أو حذفها من إعدادات متصفحك:"],
         transfer_h="عمليات النقل الدولية",
-        transfer=["إذا قبلت ملفات التحليلات، قد تعالج Google بيانات في الولايات المتحدة. شركة Google LLC معتمدة ضمن إطار "
+        transfer=["قد تعالج Google في الولايات المتحدة بيانات القياسات بدون ملفات تعريف الارتباط، وكذلك بيانات Google Analytics إذا قبلت ملفات التحليلات. شركة Google LLC معتمدة ضمن إطار "
                   "خصوصية البيانات بين الاتحاد الأوروبي والولايات المتحدة (Data Privacy Framework). لمزيد من المعلومات: "
                   "policies.google.com/privacy وpolicies.google.com/technologies/partner-sites."],
         rights_h="حقوقك",
@@ -237,7 +270,7 @@ def build(lang):
     out = [f'<div class="container py-5" lang="{lang}"{" dir=\"rtl\"" if lang == "ar" else ""}>\n  <div class="sheet sheet-lg">\n\n'
            f'    <div class="sheet-header">\n      <h2 class="sheet-title">{e(t["title"])}</h2>\n    </div>\n\n'
            f'    <div class="sheet-section text-cuerpo">\n', paras(t["intro"])]
-    for key in ("what", "how"):
+    for key in ("what", "how", "cookieless"):
         out.append(f'\n      <h2 class="h4 mt-4">{e(t[key + "_h"])}</h2>\n' + paras(t[key]))
     out.append(f'\n      <h2 class="h4 mt-4" id="cambiar-consentimiento">{e(t["change_h"])}</h2>\n' + paras(t["change"]))
     out.append(f'\n      <p><a href="#dxcc-preferences" class="btn btn-primary" data-dxcc-open role="button">{e(t["button"])}</a></p>\n')

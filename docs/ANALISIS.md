@@ -81,8 +81,10 @@ Decisiones con matiz que se dejan configurables:
 - **Analítica sin cookies.** La AEPD no la considera exenta en general. Matomo sin cookies o la analítica de servidor
   podrían ir sin consentimiento solo tras un análisis caso a caso; por defecto el módulo exige consentimiento.
 - **Consent Mode «avanzado»** (cargar las etiquetas de Google antes del consentimiento y enviar pings sin cookies) choca
-  con las Directrices 2/2023 del CEPD (el art. 5.3 cubre también identificadores y píxeles). Por defecto, modo
-  **básico**: nada de Google hasta el consentimiento.
+  con las Directrices 2/2023 del CEPD (el art. 5.3 cubre también identificadores y píxeles). Desde la 0.3.0 es el modo
+  **por defecto** por decisión de producto (mejor medición modelada de Google), configurable con
+  `googleConsentMode.mode: "basic"` (nada de Google hasta el consentimiento), que es la opción prudente. Lo decide el
+  responsable de cada sitio y debe informarlo en la política de cookies.
 - **Cookies de preferencias** elegidas por el usuario (por ejemplo, el idioma) pueden estar exentas según la Guía. Se
   dejan en su categoría para que cada portal decida.
 - **Duración de 24 meses frente a los navegadores.** Chrome limita las cookies a 400 días y Safari (ITP) a 7 días las

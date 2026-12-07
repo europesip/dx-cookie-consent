@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0 — 2026-12-07
+
+- **Google Consent Mode v2 advanced mode**, new option `googleConsentMode.mode` (`"advanced"` by default, or
+  `"basic"`). Advanced: the `gtm` and `ga4` integrations load at page start after `consent default` (analytics and ad
+  signals denied, `wait_for_update` 500 ms, region-agnostic) and send cookieless pings; accepting sends `update`
+  granted, rejecting keeps them denied, withdrawing deletes `_ga*` and the page returns to denied. Other integrations
+  and declarative scripts still wait for consent. Basic keeps the 0.2.0 behaviour.
+- Legal note in README and specification: the EDPB (Guidelines 2/2023 on Art. 5(3) ePrivacy) and the AEPD consider
+  cookieless requests that transmit device information to be in scope; advanced mode carries legal risk and the site
+  owner decides.
+- www.europesip.com switched to advanced mode; cookie policy revision 3 discloses the cookieless measurement.
+- Tests: 3 new browser tests (advanced default, advanced withdrawal, basic); the demo accepts `?gcm=basic|advanced`.
+
 ## 0.2.0 — 2026-12-07
 
 - **Consent service** (`service/consent_service.py`): `POST /consent` receives each decision, answers with
