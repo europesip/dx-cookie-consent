@@ -44,6 +44,14 @@ T = {
                     "crear perfiles ni para publicidad. Si aceptas las cookies analíticas, Google Analytics funciona con "
                     "normalidad con las cookies _ga indicadas abajo. Si prefieres evitar también estas peticiones, puedes "
                     "bloquearlas con la protección contra rastreo o un bloqueador de contenidos de tu navegador."],
+        dxa_h="Qué medimos con Google Analytics",
+        dxa=["Las mediciones se envían a Google Analytics a través de Google Tag Manager con DX Analytics, by EUROPESIP, "
+             "un módulo de nuestro portal HCL DX. Cada medición incluye el contexto de la página (página, sección, tipo de "
+             "contenido, idioma y si la visita es anónima o con sesión iniciada), sin datos personales, y eventos de "
+             "interacción: páginas vistas, descargas, enlaces externos, alta en la newsletter, cambio de idioma y vídeos.",
+             "Siempre según tu consentimiento: antes de decidir, o si rechazas las cookies analíticas, solo se envían las "
+             "mediciones sin cookies descritas en el apartado anterior; las cookies de Google Analytics solo se usan si "
+             "aceptas las cookies analíticas."],
         change_h="Cómo cambiar o retirar tu consentimiento",
         change=["Puedes cambiar tu elección o retirar el consentimiento cuando quieras, tan fácilmente como lo diste, con "
                 "el botón «Configurar cookies» que aparece en la esquina inferior de todas las páginas o con este botón:"],
@@ -121,6 +129,14 @@ T = {
                     "profiling or advertising. If you accept analytics cookies, Google Analytics works normally with the "
                     "_ga cookies listed below. If you also want to avoid these requests, you can block them with your "
                     "browser's tracking protection or a content blocker."],
+        dxa_h="What we measure with Google Analytics",
+        dxa=["Measurements are sent to Google Analytics through Google Tag Manager by DX Analytics, by EUROPESIP, a module "
+             "of our HCL DX portal. Each measurement includes the page context (page, section, content type, language and "
+             "whether the visit is anonymous or signed in), with no personal data, and interaction events: page views, "
+             "downloads, outbound links, newsletter sign-up, language change and videos.",
+             "Always as your consent allows: before you decide, or if you reject analytics cookies, only the cookieless "
+             "measurements described in the previous section are sent; Google Analytics cookies are only used if you "
+             "accept analytics cookies."],
         change_h="How to change or withdraw your consent",
         change=["You can change your choice or withdraw your consent at any time, as easily as you gave it, with the "
                 "«Cookie settings» button in the bottom corner of every page or with this button:"],
@@ -197,6 +213,14 @@ T = {
                     "أو للإعلانات. إذا قبلت ملفات التحليلات، يعمل Google Analytics بشكل طبيعي مع ملفات _ga المذكورة "
                     "أدناه. وإذا أردت تجنّب هذه الطلبات أيضًا، يمكنك حظرها بميزة الحماية من التتبع في متصفحك أو بأداة "
                     "حظر المحتوى."],
+        dxa_h="ما الذي نقيسه بـ Google Analytics",
+        dxa=["تُرسَل القياسات إلى Google Analytics عبر Google Tag Manager بواسطة DX Analytics, by EUROPESIP، وهي وحدة في "
+             "بوابة HCL DX الخاصة بنا. يتضمن كل قياس سياق الصفحة (الصفحة والقسم ونوع المحتوى واللغة وما إذا كانت الزيارة "
+             "مجهولة أو بعد تسجيل الدخول)، دون بيانات شخصية، وأحداث التفاعل: مشاهدات الصفحات والتنزيلات والروابط الخارجية "
+             "والاشتراك في النشرة الإخبارية وتغيير اللغة ومقاطع الفيديو.",
+             "دائمًا وفقًا لموافقتك: قبل أن تقرّر، أو إذا رفضت ملفات التحليلات، لا تُرسَل إلا القياسات بدون ملفات تعريف "
+             "الارتباط الموضّحة في القسم السابق؛ ولا تُستخدم ملفات تعريف ارتباط Google Analytics إلا إذا قبلت ملفات "
+             "التحليلات."],
         change_h="كيف تغيّر موافقتك أو تسحبها",
         change=["يمكنك تغيير اختيارك أو سحب موافقتك في أي وقت وبالسهولة نفسها التي منحتها بها، من زر «إعدادات ملفات "
                 "تعريف الارتباط» الموجود في الزاوية السفلية من كل الصفحات أو من هذا الزر:"],
@@ -270,7 +294,7 @@ def build(lang):
     out = [f'<div class="container py-5" lang="{lang}"{" dir=\"rtl\"" if lang == "ar" else ""}>\n  <div class="sheet sheet-lg">\n\n'
            f'    <div class="sheet-header">\n      <h2 class="sheet-title">{e(t["title"])}</h2>\n    </div>\n\n'
            f'    <div class="sheet-section text-cuerpo">\n', paras(t["intro"])]
-    for key in ("what", "how", "cookieless"):
+    for key in ("what", "how", "cookieless", "dxa"):
         out.append(f'\n      <h2 class="h4 mt-4">{e(t[key + "_h"])}</h2>\n' + paras(t[key]))
     out.append(f'\n      <h2 class="h4 mt-4" id="cambiar-consentimiento">{e(t["change_h"])}</h2>\n' + paras(t["change"]))
     out.append(f'\n      <p><a href="#dxcc-preferences" class="btn btn-primary" data-dxcc-open role="button">{e(t["button"])}</a></p>\n')
