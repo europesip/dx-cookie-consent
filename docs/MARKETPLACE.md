@@ -37,7 +37,7 @@ The optional consent service (Python, PostgreSQL, Kubernetes manifests included)
 server, so Safari keeps it, and stores the proof of consent required by GDPR art. 7.1 with privacy by design: anonymous
 id, policy revision, categories, timestamp, truncated IP and browser family only, purged after three years.
 
-Already in production on www.europesip.com. MIT licensed; source code, tests and documentation on GitLab and GitHub.
+Already in production on www.europesip.com. Licensed under AGPL-3.0; source code, tests and documentation on GitLab and GitHub.
 If a portal needs a commercial CMP (for example a Google-certified TCF CMP), adapters keep the same API: CookieConsent
 v3 and Klaro! are supported, Cookiebot and CookieYes are in preview.
 
@@ -64,7 +64,7 @@ el servidor, para que Safari la conserve, y guarda la prueba del consentimiento 
 privacidad desde el diseño: identificador anónimo, revisión de la política, categorías, fecha, IP truncada y familia
 del navegador, con borrado a los tres años.
 
-Ya en producción en www.europesip.com. Licencia MIT; código, pruebas y documentación en GitLab y GitHub. Si un portal
+Ya en producción en www.europesip.com. Licencia AGPL-3.0; código, pruebas y documentación en GitLab y GitHub. Si un portal
 necesita una CMP comercial (por ejemplo, una CMP certificada por Google con TCF), los adaptadores mantienen la misma API:
 CookieConsent v3 y Klaro! funcionan; Cookiebot y CookieYes, en vista previa.
 
@@ -87,7 +87,7 @@ CookieConsent v3 y Klaro! funcionan; Cookiebot y CookieYes, en vista previa.
 |---|---|
 | Publisher | EuropeSIP Communications, S.L. (EUROPESIP), HCL Business Partner |
 | Version | 0.2.0 |
-| Licence | MIT (open source) |
+| Licence | AGPL-3.0-only (open source); releases up to 0.4.0 under MIT |
 | Price | No licence fee; subscription and services from EUROPESIP on request |
 | HCL products | HCL DX Compose (CF239 tested), HCL Digital Experience 9.5 (DX Core) |
 | Category | Digital Experience · Compliance / Privacy · Add-ons |

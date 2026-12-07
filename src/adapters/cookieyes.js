@@ -1,6 +1,6 @@
 /*!
  * DX Cookie Consent, by EUROPESIP - adapter for CookieYes, SaaS. EXPERIMENTAL: not tested yet.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: AGPL-3.0-only
  *
  * Needs a CookieYes account (site key of the "client_data" script). Turn off the CookieYes script blocking and
  * its Google Consent Mode in the dashboard: the core does both. The cookie list lives in the CookieYes dashboard.

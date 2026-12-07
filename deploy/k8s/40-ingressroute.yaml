@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2026 EuropeSIP Communications, S.L.
 # Same-origin route on the portal host: POST https://www.europesip.com/consent -> consent-service.
 # TLS: no secretName; Traefik picks the certificate of the host from its store by SNI.

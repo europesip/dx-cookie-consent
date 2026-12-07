@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 EuropeSIP Communications, S.L.
 // End-to-end tests in headless Chromium (Playwright). Run: node --test test/
 // PLAYWRIGHT can point to any Playwright install: PLAYWRIGHT=/path/to/node_modules/playwright/index.mjs

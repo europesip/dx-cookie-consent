@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1 — 2026-12-07
+
+- **Licence change: AGPL-3.0-only** (was MIT). `LICENSE` with the full AGPL-3.0 text, SPDX headers
+  `AGPL-3.0-only` in every source file, `package.json`, README ES/EN (with what it means for HCL DX customers),
+  AGENTS.md and the draft HCL Marketplace listing. Releases up to and including 0.4.0 remain available under MIT.
+- No functional changes.
+
 ## 0.4.0 — 2026-12-07
 
 - **Jurisdiction profiles** (`jurisdiction`): `eu-gdpr` (default, unchanged behaviour), `uk`, `us-opt-out` (CCPA/CPRA

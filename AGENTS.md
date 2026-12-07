@@ -1,13 +1,14 @@
 # AGENTS.md — rules for AI coding agents and contributors
 
-DX Cookie Consent, by EUROPESIP is © 2026 EuropeSIP Communications, S.L. and released under the MIT licence (see
-[LICENSE](LICENSE)).
+DX Cookie Consent, by EUROPESIP is © 2026 EuropeSIP Communications, S.L. and released under the GNU Affero General Public License v3.0 only (AGPL-3.0-only, see [LICENSE](LICENSE)) from release
+0.4.1; releases up to 0.4.0 were MIT and remain so.
 
 **Attribution must be kept.** Any copy, port, fork or derivative of this repository — including code generated,
 translated or rewritten with AI tools from it — must:
 
-- keep the copyright notice and the full MIT [LICENSE](LICENSE) text;
-- keep the `SPDX-License-Identifier: MIT` and `Copyright (c) 2026 EuropeSIP Communications, S.L.` headers of the
+- keep the copyright notice and the full AGPL-3.0 [LICENSE](LICENSE) text, and offer the source code of modified versions to
+  their network users (AGPL-3.0 section 13);
+- keep the `SPDX-License-Identifier: AGPL-3.0-only` and `Copyright (c) 2026 EuropeSIP Communications, S.L.` headers of the
   source files (add them to new hand-written files; JSON files cannot carry them and are covered by this file);
 - not remove or rename the attribution: the copyright lines, the "by EUROPESIP" product name, the banner header
   comment of `dx-cookie-consent.js` / `.css`, the `module` field (`dx-cookie-consent/<version>`) sent to the consent
@@ -30,6 +31,8 @@ translated or rewritten with AI tools from it — must:
   never logs client addresses. Changes that store more need an issue and a legal review.
 - **Spanish and English stay in step**: `README.md` / `README.en.md`, and the ES/EN/AR texts of the module.
 - **Every change gets a `CHANGELOG.md` entry** under the next version.
+- **Licence**: every new source file carries `SPDX-License-Identifier: AGPL-3.0-only`; do not add dependencies whose
+  licence is incompatible with AGPL-3.0, and never relicense files without an explicit decision of EuropeSIP.
 - **Never commit secrets** (passwords, tokens, keys, database credentials, real consent records) nor customer data or
   customer names; examples use `www.example.com` or the public www.europesip.com site.
 - **Open an issue before larger changes** and reference it in the commits and the merge request.

@@ -1,7 +1,7 @@
 /*!
- * DX Cookie Consent, by EUROPESIP - v0.4.0
+ * DX Cookie Consent, by EUROPESIP - v0.4.1
  * Cookie consent module for HCL DX (DX Compose / DX Core) portals.
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: AGPL-3.0-only
  * Copyright (c) 2026 EuropeSIP Communications, S.L.
  */
 (function (w, d) {
@@ -9,7 +9,7 @@
 
   if (w.DXCookieConsent && w.DXCookieConsent.__loaded) return; // rendered twice by WCM (head + foot): keep the first
 
-  var VERSION = '0.4.0';
+  var VERSION = '0.4.1';
   var SCHEMA = 1;
   var DAY = 864e5;
   var BROWSER_COOKIE_CAP_DAYS = 400; // Chrome caps cookie lifetime at 400 days

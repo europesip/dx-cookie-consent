@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2026 EuropeSIP Communications, S.L.
 """Cookie policy of www.europesip.com (ES/EN/AR), written from the same cookie list as dxcc-config.json.
 Writes politica-de-cookies-<lang>.html: the HTML element of the WCM content of each language.

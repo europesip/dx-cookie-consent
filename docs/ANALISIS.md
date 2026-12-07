@@ -7,7 +7,7 @@ Versión 0.2 (7 de diciembre de 2026). Autor: equipo de producto EUROPESIP. Esta
 
 ## 1. Objetivo
 
-Un módulo de consentimiento de cookies **de código abierto (MIT)** que cualquier portal HCL DX (DX Compose o DX Core)
+Un módulo de consentimiento de cookies **de código abierto (AGPL-3.0 desde la 0.4.1; MIT hasta la 0.4.0)** que cualquier portal HCL DX (DX Compose o DX Core)
 pueda añadir en minutos, que cumpla de serie lo que exige la normativa española y europea, que el negocio pueda editar
 en WCM (textos, categorías, cookies) y que, si un cliente ya usa o necesita una CMP comercial, se pueda cambiar por ella
 sin tocar el resto del portal.
@@ -97,7 +97,7 @@ Decisiones con matiz que se dejan configurables:
 
 | CMP | Licencia o modelo | Autoalojable | Tamaño (gzip) | CMP certificada Google / IAB TCF 2.2 | Bloqueo de scripts | Mantenimiento | Uso en DX Cookie Consent |
 |---|---|---|---|---|---|---|---|
-| **Banner propio (dxcc)** | MIT | Sí, en WCM | 13,5 KB + 2,4 KB CSS | No | Sí (`data-category`) | EUROPESIP | Por defecto |
+| **Banner propio (dxcc)** | AGPL-3.0 (MIT hasta 0.4.0) | Sí, en WCM | 13,5 KB + 2,4 KB CSS | No | Sí (`data-category`) | EUROPESIP | Por defecto |
 | **CookieConsent v3** (Orest Bida) | MIT | Sí (npm o CDN) | 10,6 KB + 5,4 KB CSS | No | Sí (desactivado: lo hace el núcleo) | Activo (3.3.0, nov-2026) | **Adaptador probado** |
 | **Klaro!** (klaro-org) | BSD-3-Clause; también servicio gestionado | Sí | 64 KB + 2,8 KB CSS | No | Sí (`data-name`) | Última versión en npm de marzo de 2024 | **Adaptador probado** |
 | Osano cookieconsent | MIT | Sí | ~7 KB | No | No (solo aviso) | Sin versiones desde 2019 | Descartado |
@@ -177,7 +177,7 @@ Relación con los productos abiertos de EUROPESIP:
   sindicación, como el resto de librerías.
 - **ÓRBITA**: incluirlo por defecto en el tema Simple y en el modo sitio; ÓRBITA ya está en el HCL Marketplace y puede
   enlazarlo como complemento.
-- **HCL Marketplace**: publicarlo como elemento propio («DX Cookie Consent, by EUROPESIP», MIT), con la librería WCM
+- **HCL Marketplace**: publicarlo como elemento propio («DX Cookie Consent, by EUROPESIP», AGPL-3.0), con la librería WCM
   exportada, el paquete del tema y la guía. Es un activo útil para cualquier cliente DX europeo y refuerza la
   presencia de EUROPESIP en el catálogo.
 

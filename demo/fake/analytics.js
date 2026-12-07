@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 EuropeSIP Communications, S.L.
 // Fake analytics script activated by <script type="text/plain" data-category="analytics" data-src="...">
 (window.__dxccDemo = window.__dxccDemo || {}).analyticsScript = true;

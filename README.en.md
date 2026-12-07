@@ -2,14 +2,14 @@
 
 *[Español](README.md)*
 
-Open-source (MIT) cookie consent module for any **HCL DX** portal (DX Compose or DX Core), added without a WAR or
+Open-source (AGPL-3.0) cookie consent module for any **HCL DX** portal (DX Compose or DX Core), added without a WAR or
 server changes: WCM components or a theme module, plus an optional **consent service** that issues the consent cookie
 from the server (Safari) and keeps the proof of consent.
 
 It covers the Spanish and European requirements out of the box (LSSI art. 22.2, GDPR and the cookie guidelines of the
 Spanish Data Protection Agency, AEPD, updated in 2023 and applicable since January 2024).
 
-> Status: **0.4.0**, in production on [www.europesip.com](https://www.europesip.com) since 7 December 2026 (ES, EN
+> Status: **0.4.1**, in production on [www.europesip.com](https://www.europesip.com) since 7 December 2026 (ES, EN
 > and AR). This is not legal advice: each portal's controller reviews its cookie policy, cookie list and texts.
 
 ## What it does
@@ -116,9 +116,22 @@ the same cookie list, and how JS and CSS were published as WCM file components.
 
 ## Licence
 
-MIT, © 2026 EuropeSIP Communications, S.L. See [LICENSE](LICENSE) and [AGENTS.md](AGENTS.md) (attribution). Optional
-third-party CMPs have their own licences (CookieConsent: MIT; Klaro!: BSD-3-Clause) or terms of service (Cookiebot,
-CookieYes). HCL, HCL DX and DX Compose are trademarks of HCL Technologies; this module is **not an HCL product**.
+**AGPL-3.0-only** from release 0.4.1, © 2026 EuropeSIP Communications, S.L. See [LICENSE](LICENSE) and
+[AGENTS.md](AGENTS.md) (attribution). Releases up to and including 0.4.0 remain available under the MIT licence they
+were published with.
+
+What it means for HCL DX customers (informative summary, not legal advice):
+
+- You can use the module and the consent service on your portals, including in production and for commercial purposes.
+- If you use it unchanged, keep the copyright and licence notices and the link to the source code (this repository).
+- If you modify it and your visitors interact with the modified version over a network (the notice script or the
+  `/consent` service), you must offer them the source code of your version under the same licence (AGPL-3.0, section 13).
+- The AGPL applies to DX Cookie Consent and works based on it; the rest of the portal (themes, WCM content, other
+  applications) talks to the module through its configuration, HTML attributes and events.
+
+Optional third-party CMPs have their own licences (CookieConsent: MIT; Klaro!: BSD-3-Clause) or terms of service
+(Cookiebot, CookieYes). HCL, HCL DX and DX Compose are trademarks of HCL Technologies; this module is **not an HCL
+product**.
 
 ## Repositories
 
